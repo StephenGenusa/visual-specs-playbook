@@ -1,0 +1,17 @@
+{
+ "decision": "tick/timeout",
+ "at": 501,
+ "error": null,
+ "chosen": "backoff, then retry",
+ "rejected": "fail now (attempt 1 < maxAttempts 3)",
+ "estimate": 651,
+ "actual": 651,
+ "lateByMs": 0,
+ "ignoredResult": {
+  "at": 903,
+  "attempt": 1,
+  "ok": true
+ },
+ "succeededAt": 1638,
+ "rawFile": "decision.txt"
+}

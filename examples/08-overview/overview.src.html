@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The examples, in five levels</title>
+<style>
+/*@css tools/theme.css*/
+:root { --deep: #13263a; --deep-panel: #1c344d; --deep-ink: #e4ecf2; --deep-soft: #9db2c4; }
+body { background: var(--board); }
+section.level { position: relative; padding: 56px 96px 64px 48px; border-bottom: 2px solid var(--ink); }
+section.level.dark { background: var(--deep); color: var(--deep-ink); border-color: var(--deep-ink); }
+.tag { position: absolute; left: 48px; top: 18px; font: 700 16px var(--cond); color: var(--ink-soft); }
+.dark .tag { color: var(--deep-soft); }
+h2 { font-size: 34px; margin-bottom: 14px; }
+.narration { max-width: 64ch; font-size: 17px; line-height: 1.6; margin-bottom: 26px; }
+.narration p { margin: 0 0 10px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.opening { display: grid; place-items: center; min-height: 70vh; text-align: center; }
+.opening h1 { font-size: 64px; }
+.opening p { font-size: 22px; color: var(--ink-soft); max-width: 40ch; }
+svg { display: block; max-width: 100%; height: auto; }
+.city .label { font: 700 15px var(--cond); fill: var(--ink); paint-order: stroke; stroke: var(--board); stroke-width: 4px; }
+.city .tall { font: 700 13px var(--cond); fill: var(--ink); paint-order: stroke; stroke: var(--board); stroke-width: 4px; }
+.city .arc { fill: none; stroke: var(--running); stroke-width: 3.5; }
+.city .arc-label { font: 700 16px var(--cond); fill: var(--ink); paint-order: stroke; stroke: var(--board); stroke-width: 5px; text-anchor: middle; }
+.pills { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+.pill { border: 2px solid var(--ink); border-radius: 999px; padding: 4px 14px; font-family: var(--mono); background: var(--panel); }
+.pills .arrow { color: var(--ink-soft); }
+.card { background: #fff; border: 2px solid var(--ink); border-radius: 5px; margin-bottom: 14px; overflow: hidden; }
+.card header { display: flex; justify-content: space-between; gap: 10px; padding: 6px 12px; background: var(--ink); color: var(--panel); font-family: var(--mono); font-size: 14px; }
+.card pre { margin: 0; padding: 8px 12px; font-size: 13px; line-height: 1.4; overflow-x: auto; }
+.card pre i { font-style: normal; color: var(--ink-soft); display: inline-block; width: 28px; }
+.bars .bar { display: grid; grid-template-columns: 80px 1fr 30px; gap: 10px; align-items: center; margin-bottom: 8px; font-family: var(--mono); }
+.bars .bar div { height: 26px; background: var(--queued); border: 2px solid var(--ink); border-radius: 3px; }
+.bars .bar.top div { background: var(--running); }
+.bars .bar b { font: 700 20px var(--cond); }
+.steps { border-collapse: collapse; width: 100%; font-size: 14px; }
+.steps td, .steps th { border-bottom: 1px solid #2f4a65; padding: 7px 8px; text-align: left; vertical-align: top; }
+.steps th { font: 700 14px var(--cond); color: var(--deep-soft); }
+.steps code { color: var(--deep-ink); }
+.steps tr.loop td:first-child { box-shadow: inset 4px 0 var(--backoff); }
+.steps tr.stale { color: var(--deep-soft); }
+.steps .lamp { margin-right: 6px; }
+pre.raw { background: #0c1a28; color: #b9d0e2; border: 1.5px solid #2f4a65; border-radius: 4px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-all; margin: 0; }
+pre.raw .hit { color: #ffe28a; }
+.dark .card { border-color: var(--deep-ink); background: var(--deep-panel); color: var(--deep-ink); }
+.dark .card header { background: #0c1a28; color: var(--deep-ink); }
+.dark .card pre i { color: var(--deep-soft); }
+.tree text { font-family: var(--cond); fill: var(--deep-ink); }
+.tree .box { fill: var(--deep-panel); stroke: var(--deep-ink); stroke-width: 2; }
+.tree .box.chosen { stroke: var(--succeeded); stroke-width: 3.5; }
+.tree .box.rejected { stroke-dasharray: 6 5; opacity: .75; }
+.tree .box.truth { stroke: var(--running); stroke-width: 3.5; }
+.tree .line { stroke: var(--deep-ink); stroke-width: 2; fill: none; }
+.tree .big { font-size: 26px; font-weight: 700; }
+.gauge { position: fixed; right: 26px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 22px; z-index: 5; }
+.gauge::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; border-left: 2px dotted var(--ink-soft); }
+.gauge a { position: relative; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink-soft); background: var(--board); display: block; }
+.gauge a.on { background: var(--running); border-color: var(--ink); }
+.gauge a span { position: absolute; right: 24px; top: -3px; font: 700 13px var(--cond); color: var(--ink-soft); white-space: nowrap; opacity: 0; }
+.gauge a.on span { opacity: 1; color: var(--ink); background: var(--panel); padding: 0 4px; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } section.level { padding: 56px 20px 40px; } .gauge { display: none; } }
+</style>
+</head>
+<body>
+<nav class="gauge" aria-label="Depth">
+  <a href="#l1"><span>1 Map</span></a><a href="#l2"><span>2 One job</span></a><a href="#l3"><span>3 Building blocks</span></a><a href="#l4"><span>4 A real run</span></a><a href="#l5"><span>5 A decision</span></a>
+</nav>
+
+<section class="level" id="l0">
+  <div class="opening">
+    <div>
+      <h1>jobq: one job queue, seen nine ways</h1>
+      <p>This repository holds the worked examples for a playbook of visual specs. They all study one program: jobq, a job queue with three workers.</p>
+    </div>
+  </div>
+</section>
+
+<section class="level" id="l1">
+  <div class="tag">Level 1 of 5: the map</div>
+  <h2>24 files, nine districts</h2>
+  <div class="narration" id="n1"></div>
+  <div id="city1"></div>
+</section>
+
+<section class="level" id="l2">
+  <div class="tag">Level 2 of 5: the life of one job</div>
+  <h2>One job, three files</h2>
+  <div class="pills"><span class="pill">Runtime.submit</span><span class="arrow">▶</span><span class="pill">reduce</span><span class="arrow">▶</span><span class="pill">Runtime.perform</span><span class="arrow">▶</span><span class="pill">renderThumbnail</span></div>
+  <div class="narration" id="n2"></div>
+  <div class="grid"><div id="city2"></div><div id="stops"></div></div>
+</section>
+
+<section class="level" id="l3">
+  <div class="tag">Level 3 of 5: the building blocks</div>
+  <h2>Five types carry everything</h2>
+  <div class="narration" id="n3"></div>
+  <div class="grid"><div class="bars" id="bars"></div><div id="def"></div></div>
+</section>
+
+<section class="level dark" id="l4">
+  <div class="tag">Level 4 of 5: one real run</div>
+  <h2>thumb-1, event by event</h2>
+  <div class="narration" id="n4"></div>
+  <table class="steps" id="steps"></table>
+</section>
+
+<section class="level dark" id="l5">
+  <div class="tag">Level 5 of 5: one deep decision</div>
+  <h2>Retry, or wait?</h2>
+  <div class="narration" id="n5"></div>
+  <div class="grid"><div id="tree"></div><div><pre class="raw" id="raw"></pre></div></div>
+</section>
+
+<script type="module">
+//@json INV 08-overview/data/inventory.json
+//@json DEPS 08-overview/data/dependencies.json
+//@json OP 08-overview/data/operation.json
+//@json CALLS 08-overview/data/calls.json
+//@json ABS 08-overview/data/abstractions.json
+//@json DEC 08-overview/data/decision.json
+//@text DEBUG 08-overview/data/decision.txt
+//@text SRC_RUNTIME jobq/src/runtime.ts
+//@text SRC_REDUCER jobq/src/reducer.ts
+//@text SRC_HANDLER jobq/src/handler.ts
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const fmt = (n) => n.toLocaleString('en-US');
+const SOURCES = { 'jobq/src/runtime.ts': SRC_RUNTIME, 'jobq/src/reducer.ts': SRC_REDUCER, 'jobq/src/handler.ts': SRC_HANDLER };
+const lines = (file, a, b) => SOURCES[file].split('\n').slice(a - 1, b).map((t, i) => `<i>${a + i}</i>${esc(t)}`).join('\n');
+
+// ---- Facts, all from the data files -------------------------------------------
+const bySub = {};
+for (const f of INV.files) (bySub[f.subsystem] ??= []).push(f);
+const tallest = [...INV.files].sort((a, b) => b.lines - a.lines);
+const core = bySub.core;
+const coreLines = core.reduce((n, f) => n + f.lines, 0);
+const top = DEPS.mostDependedOn.filter((d) => d.count === DEPS.mostDependedOn[0].count);
+const calls = (to) => CALLS.filter((c) => c.to === to && c.from !== to).reduce((n, c) => n + c.count, 0);
+const within = CALLS.find((c) => c.from === 'jobq/src/runtime.ts' && c.to === 'jobq/src/runtime.ts')?.count ?? 0;
+const count = (fn) => OP.trace.filter((t) => t.fn === fn).length;
+const filesInTrace = [...new Set(OP.trace.map((t) => t.file))];
+const debugLines = DEBUG.trim().split('\n');
+const steps = OP.events.map((e, i) => ({ ...e.event, branch: debugLines[i].match(/branch=(\S+)/)[1] }));
+
+// ---- City -------------------------------------------------------------------------
+const SUB_COLOR = { core: '#2f6fb0', 'load simulation': '#8c6bc8', tests: '#2e9a5e', recording: '#5f8f1e', 'PR page': '#c8423b', simulator: '#d9980f', replay: '#a6761d', game: '#d6489a', 'build tools': '#8b939c' };
+// Tall districts in the back row, so they hide nothing.
+const ORDER = ['simulator', 'game', 'replay', 'core', 'load simulation', 'PR page', 'recording', 'tests', 'build tools'];
+const iso = (gx, gy) => [(gx - gy) * 26, (gx + gy) * 13];
+const SPACING = 6.4;
+const place = {};
+ORDER.forEach((sub, k) => {
+  const dx = (k % 3) * SPACING, dy = Math.floor(k / 3) * SPACING;
+  (bySub[sub] ?? []).forEach((f, i) => { place[f.file] = { gx: dx + (i % 3) * 1.4, gy: dy + Math.floor(i / 3) * 1.4, f }; });
+  place['@' + sub] = { gx: dx, gy: dy, depth: (bySub[sub].length > 3 ? 1.4 : 0) };
+});
+const H = (n) => n * 0.36;
+const plot = (sub) => { const { gx, gy, depth } = place['@' + sub]; return [iso(gx - 0.6, gy - 0.6), iso(gx + 3.4, gy - 0.6), iso(gx + 3.4, gy + 2 + depth), iso(gx - 0.6, gy + 2 + depth)]; };
+function city({ lit = null, arcs = [], labels = [], focus = null } = {}) {
+  // Fit the view to the plots and buildings drawn (all of them, or one district).
+  const subs = focus ? [focus] : ORDER;
+  const xs = [], ys = [];
+  for (const sub of subs) {
+    for (const [x, y] of plot(sub)) { xs.push(x); ys.push(y); }
+    for (const f of bySub[sub]) { const [x, y] = iso(place[f.file].gx, place[f.file].gy); ys.push(y - H(f.lines)); }
+  }
+  const pad = focus ? 30 : 40, top = focus ? 150 : 80;
+  const vb = [Math.min(...xs) - pad - (focus ? 160 : 0), Math.min(...ys) - top, Math.max(...xs) - Math.min(...xs) + 2 * pad + (focus ? 330 : 0), Math.max(...ys) - Math.min(...ys) + top + pad + 30];
+  let svg = `<svg class="city" viewBox="${vb.join(' ')}" role="img" aria-label="Each file drawn as a building">`;
+  ORDER.forEach((sub) => {
+    const pts = plot(sub);
+    const off = lit && !lit.has(sub);
+    svg += `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" fill="${SUB_COLOR[sub]}" opacity="${off ? 0.06 : 0.18}" stroke="${SUB_COLOR[sub]}" stroke-opacity=".5"/>`;
+    const [lx, ly] = pts[2];
+    svg += `<text class="label" x="${lx}" y="${ly + 18}" text-anchor="middle" opacity="${off ? 0.4 : 1}">${sub}</text>`;
+  });
+  const order = Object.values(place).filter((p) => p.f).sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
+  for (const { gx, gy, f } of order) {
+    const h = H(f.lines), c = SUB_COLOR[f.subsystem], s = 0.45;
+    const [ax, ay] = iso(gx - s, gy - s), [bx, by] = iso(gx + s, gy - s), [cx, cy] = iso(gx + s, gy + s), [dx, dy] = iso(gx - s, gy + s);
+    const dim = lit && !lit.has(f.subsystem) && !lit.has(f.file) ? 0.22 : 1;
+    svg += `<g opacity="${dim}"><title>${f.file}: ${f.lines} lines</title>` +
+      `<polygon points="${dx},${dy} ${cx},${cy} ${cx},${cy - h} ${dx},${dy - h}" style="fill:color-mix(in srgb, ${c} 80%, #000)" stroke="#16304a" stroke-width="1"/>` +
+      `<polygon points="${cx},${cy} ${bx},${by} ${bx},${by - h} ${cx},${cy - h}" style="fill:color-mix(in srgb, ${c} 60%, #000)" stroke="#16304a" stroke-width="1"/>` +
+      `<polygon points="${ax},${ay - h} ${bx},${by - h} ${cx},${cy - h} ${dx},${dy - h}" style="fill:color-mix(in srgb, ${c} 55%, #fff)" stroke="#16304a" stroke-width="1"/></g>`;
+  }
+  const topOf = (file) => { const { gx, gy, f } = place[file]; const [x, y] = iso(gx, gy); return [x, y - H(f.lines)]; };
+  arcs.forEach((a, i) => {
+    const [x1, y1] = topOf(a.from), [x2, y2] = topOf(a.to);
+    const mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 60 - i * 55;
+    const t = 0.8, bx = (1 - t) ** 2 * x1 + 2 * t * (1 - t) * mx + t * t * x2, by = (1 - t) ** 2 * y1 + 2 * t * (1 - t) * my + t * t * y2;
+    svg += `<path class="arc" d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}"/>` + (a.label ? `<text class="arc-label" x="${bx + 30}" y="${by - 6}" text-anchor="start">${a.label}</text>` : '');
+  });
+  for (const l of labels) {
+    const [x, y] = topOf(l.file);
+    const dx = l.dx ?? 40, dy = l.dy ?? -26;
+    svg += `<line x1="${x}" y1="${y}" x2="${x + dx}" y2="${y + dy}" stroke="#16304a"/><text class="tall" x="${x + dx + (dx < 0 ? -4 : 4)}" y="${y + dy - 4}" text-anchor="${dx < 0 ? 'end' : 'start'}">${esc(l.text)}</text>`;
+  }
+  return svg + '</svg>';
+}
+
+// ---- Level 1 ----------------------------------------------------------------------
+$('n1').innerHTML = `<p>The examples are ${INV.totalFiles} code files and ${fmt(INV.totalLines)} lines. We counted them with a script, by directory. Each building is one file; its height is its line count.</p>
+<p>The tallest building is the simulator page, at ${tallest[0].lines} lines. The game is next, at ${tallest[1].lines}. The tallest are not the most important. The core of jobq is ${core.length} files and ${coreLines} lines, about one seventh of the total.</p>
+<p>Two of those files, <code>${top.map((t) => t.file.split('/').pop()).join('</code> and <code>')}</code>, are each imported by ${top[0].count} other files, more than any other file. So what does one job do inside them?</p>`;
+$('city1').innerHTML = city({ labels: [
+  { file: tallest[0].file, text: `${tallest[0].file.split('/').pop()}: ${tallest[0].lines} lines` },
+  { file: tallest[1].file, text: `${tallest[1].file.split('/').pop()}: ${tallest[1].lines} lines`, dx: 50 },
+  ...top.map((t, i) => ({ file: t.file, text: `${t.file.split('/').pop()}: imported by ${t.count}`, dx: i ? 60 : -60, dy: i ? -30 : -50 })),
+] });
+
+// ---- Level 2 ----------------------------------------------------------------------
+$('n2').innerHTML = `<p>We submitted one job, <code>thumb-1</code>, and recorded every function it entered: ${OP.entered} calls in ${filesInTrace.length} files.</p>
+<p>Most calls stay inside <code>runtime.ts</code>: ${within} of ${OP.entered}. Only ${calls('jobq/src/reducer.ts')} cross into <code>reducer.ts</code>, and ${calls('jobq/src/handler.ts')} into <code>handler.ts</code>. The calls that cross into <code>reducer.ts</code> all pass the same few types. Which types?</p>`;
+$('city2').innerHTML = city({ lit: new Set(filesInTrace), focus: 'core',
+  arcs: [{ from: 'jobq/src/runtime.ts', to: 'jobq/src/reducer.ts' }, { from: 'jobq/src/runtime.ts', to: 'jobq/src/handler.ts' }],
+  labels: [
+    { file: 'jobq/src/runtime.ts', text: `runtime.ts: ${within} calls within`, dx: -60, dy: 20 },
+    { file: 'jobq/src/reducer.ts', text: `reducer.ts: ${calls('jobq/src/reducer.ts')} calls in`, dx: 50, dy: -20 },
+    { file: 'jobq/src/handler.ts', text: `handler.ts: ${calls('jobq/src/handler.ts')} calls in`, dx: 30, dy: -110 },
+  ] });
+const stop = (file, a, b, fn) => `<div class="card"><header><span>${file}:${a}${b > a ? '–' + b : ''}</span><span>${fn} ran ${count(fn)}×</span></header><pre>${lines(file, a, b)}</pre></div>`;
+const lineOf = (file, re) => SOURCES[file].split('\n').findIndex((l) => re.test(l)) + 1;
+const dLine = lineOf('jobq/src/runtime.ts', /^  dispatch\(/), rLine = lineOf('jobq/src/reducer.ts', /^export function reduce\(/), hLine = lineOf('jobq/src/handler.ts', /^export const renderThumbnail/);
+$('stops').innerHTML = stop('jobq/src/runtime.ts', dLine, dLine + 9, 'dispatch') + stop('jobq/src/reducer.ts', rLine, rLine + 2, 'reduce') + stop('jobq/src/handler.ts', hLine, hLine + 2, 'renderThumbnail');
+
+// ---- Level 3 ----------------------------------------------------------------------
+const PLAIN = { Config: 'the settings', State: 'everything the queue remembers', Event: 'something that happened', Effect: 'an instruction to the outside world', Job: 'one unit of work' };
+$('n3').innerHTML = `<p>We counted how many files name each exported type. <code>${ABS[0].name}</code> is ${PLAIN[ABS[0].name]}: pool size, queue limit, attempts, backoff and timeout. It appears in ${ABS[0].usedBy} files.</p>
+<p>${ABS.slice(1, 4).map((a) => `<code>${a.name}</code> is ${PLAIN[a.name] ?? a.name}.`).join(' ')} Next, a real job, one event at a time.</p>`;
+const max = ABS[0].usedBy;
+$('bars').innerHTML = ABS.map((a, i) => `<div class="bar ${i === 0 ? 'top' : ''}"><span>${a.name}</span><div style="width:${(a.usedBy / max) * 100}%"></div><b>${a.usedBy}</b></div>`).join('') +
+  `<p style="color:var(--ink-soft)">Files that name the type, out of ${INV.totalFiles}; the defining file is not counted.</p>`;
+$('def').innerHTML = `<div class="card"><header><span>${ABS[0].definedIn}:${ABS[0].definition.start}–${ABS[0].definition.end}</span><span>${ABS[0].name}</span></header><pre>${ABS[0].definition.code.split('\n').map((t, i) => `<i>${ABS[0].definition.start + i}</i>${esc(t)}`).join('\n')}</pre></div>`;
+
+// ---- Level 4 ----------------------------------------------------------------------
+const seed = OP.testData.match(/mulberry32\((\d+)\)/)[1];
+const at = (branch, n = 0) => steps.filter((s) => s.branch === branch)[n]?.at;
+$('n4').innerHTML = `<p>The handler's randomness was seeded with seed ${seed}, the first seed from 1 to 10 whose run includes a retry. At ${at('submitted/queued')} milliseconds <code>thumb-1</code> is submitted and starts on worker 0. At ${at('tick/timeout')} a tick finds it still running, and the branch <code>tick/timeout</code> cancels it.</p>
+<p>At ${at('tick/retry-due')} it starts again as attempt 2. At ${at('finished/stale')} a result arrives for attempt 1. It says ok. The reducer ignores it. The loop repeats, and attempt 3 succeeds at ${fmt(at('finished/succeeded'))}. Why throw away a good result?</p>`;
+const BRANCH_LINE = {};
+SRC_REDUCER.split('\n').forEach((l, i) => { for (const m of l.matchAll(/'((?:submitted|finished|tick)\/[a-z-]+)'/g)) BRANCH_LINE[m[1]] ??= i + 1; });
+const LAMP = { 'submitted/queued': 'running', 'tick/timeout': 'failed', 'tick/retry-due': 'backoff', 'finished/stale': 'rejected', 'finished/succeeded': 'succeeded' };
+let attempt = 1;
+$('steps').innerHTML = '<tr><th>ms</th><th>Event</th><th>Branch</th><th>Handled at</th><th>Raw debug line</th></tr>' + steps.map((s, i) => {
+  if (s.branch === 'tick/retry-due') attempt++;
+  const loop = i > 0 && i < steps.length - 1;
+  const what = s.type === 'tick' ? 'tick' : s.type === 'submitted' ? `submitted ${s.job}` : `finished ${s.job} attempt ${s.attempt}, ${s.ok ? 'ok' : s.error}`;
+  return `<tr class="${loop ? 'loop' : ''} ${s.branch === 'finished/stale' ? 'stale' : ''}"><td>${fmt(s.at)}</td><td>${esc(what)}</td><td><span class="lamp ${LAMP[s.branch]}"></span><code>${s.branch}</code></td><td><code>reducer.ts:${BRANCH_LINE[s.branch]}</code></td><td><pre class="raw">${esc(debugLines[i].slice(0, 118))}…</pre></td></tr>`;
+}).join('');
+
+// ---- Level 5 ----------------------------------------------------------------------
+const late = DEC.ignoredResult, done = DEC.succeededAt;
+$('n5').innerHTML = `<p>At ${DEC.at} milliseconds the reducer had two choices: fail the job, or back off and retry. Attempt 1 was below the limit of 3, so it chose backoff. Its own estimate for the retry was ${DEC.estimate} milliseconds. The retry started at ${DEC.actual}.</p>
+<p>What it could not know: attempt 1 would have finished, successfully, at ${late.at}. Waiting would have finished the job ${fmt(done - late.at)} milliseconds sooner. The timeout is a guess about a hang. Here the guess was wrong, and the debug output shows it.</p>`;
+$('tree').innerHTML = `<svg class="tree" viewBox="0 0 640 520" role="img" aria-label="The decision at the timeout">
+  <path class="line" d="M320 92 V130 H160 V160 M320 130 H480 V160"/>
+  <path class="line" d="M480 250 V290"/><path class="line" d="M480 390 V420"/>
+  <rect class="box" x="120" y="12" width="400" height="80" rx="6"/>
+  <text x="320" y="44" text-anchor="middle" style="font-size:20px;font-weight:700">tick at ${DEC.at} ms: attempt 1 still running</text>
+  <text x="320" y="72" text-anchor="middle" style="font-size:16px">ran ${DEC.at} ms, timeoutMs is 500: branch ${DEC.decision}</text>
+  <rect class="box rejected" x="40" y="160" width="240" height="90" rx="6"/>
+  <text x="160" y="194" text-anchor="middle" style="font-size:19px;font-weight:700">Fail the job now</text>
+  <text x="160" y="222" text-anchor="middle" style="font-size:15px">rejected: attempt 1 &lt; maxAttempts 3</text>
+  <rect class="box chosen" x="360" y="160" width="240" height="90" rx="6"/>
+  <text x="480" y="194" text-anchor="middle" style="font-size:19px;font-weight:700">Back off 150 ms, retry</text>
+  <text x="480" y="222" text-anchor="middle" style="font-size:15px">chosen: cancel attempt 1</text>
+  <rect class="box chosen" x="360" y="290" width="240" height="100" rx="6"/>
+  <text x="480" y="318" text-anchor="middle" style="font-size:15px">estimate: retryAt</text>
+  <text x="480" y="348" text-anchor="middle" class="big">${DEC.estimate} ms</text>
+  <text x="480" y="376" text-anchor="middle" style="font-size:15px">actual start: ${DEC.actual} ms</text>
+  <rect class="box truth" x="40" y="420" width="560" height="90" rx="6"/>
+  <text x="320" y="454" text-anchor="middle" style="font-size:18px;font-weight:700">What happened: attempt 1 finished ok at ${late.at} ms, ignored</text>
+  <text x="320" y="484" text-anchor="middle" style="font-size:16px">the job succeeded on attempt 3 at ${fmt(done)} ms, ${fmt(done - late.at)} ms later</text>
+</svg>`;
+$('raw').innerHTML = esc(DEBUG.trim()).split('\n').map((l) => /tick\/timeout|finished\/stale/.test(l) ? `<span class="hit">${l}</span>` : l).join('\n');
+
+// ---- Depth gauge --------------------------------------------------------------------
+const marks = [...document.querySelectorAll('.gauge a')];
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) marks.forEach((m) => m.classList.toggle('on', m.getAttribute('href') === '#' + e.target.id));
+}, { threshold: 0.4 });
+document.querySelectorAll('section.level').forEach((s) => io.observe(s));
+</script>
+</body>
+</html>

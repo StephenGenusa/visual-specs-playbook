@@ -1,0 +1,12 @@
+{
+  "name": "jobq",
+  "private": true,
+  "description": "A small job queue with a worker pool, written as a pure reducer. The shared example for the Visual Specs Playbook.",
+  "type": "module",
+  "engines": { "node": ">=23.6" },
+  "scripts": {
+    "test": "node --test test/replay.test.ts",
+    "test:load": "node --test test/load.sim.test.ts",
+    "record": "JOBQ_RECORD=recordings/run-1.jsonl node scripts/record-run.ts"
+  }
+}

@@ -1,0 +1,4 @@
+examples/**/*.html linguist-generated=true
+examples/**/*.src.html linguist-generated=false
+examples/**/*.jsonl linguist-generated=true
+examples/**/*.diff linguist-generated=true

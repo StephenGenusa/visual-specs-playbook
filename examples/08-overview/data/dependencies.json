@@ -1,0 +1,170 @@
+{
+ "edges": [
+  {
+   "from": "04-before-after/before/src/config.ts",
+   "to": "04-before-after/before/src/types.ts"
+  },
+  {
+   "from": "04-before-after/before/src/handler.ts",
+   "to": "04-before-after/before/src/runtime.ts"
+  },
+  {
+   "from": "04-before-after/before/src/reducer.ts",
+   "to": "04-before-after/before/src/types.ts"
+  },
+  {
+   "from": "04-before-after/before/src/runtime.ts",
+   "to": "04-before-after/before/src/reducer.ts"
+  },
+  {
+   "from": "04-before-after/before/src/runtime.ts",
+   "to": "04-before-after/before/src/types.ts"
+  },
+  {
+   "from": "04-before-after/pr-1.src.html",
+   "to": "tools/theme.css"
+  },
+  {
+   "from": "05-simulator/simulator.src.html",
+   "to": "tools/theme.css"
+  },
+  {
+   "from": "05-simulator/simulator.src.html",
+   "to": "jobq/src/reducer.ts"
+  },
+  {
+   "from": "05-simulator/simulator.src.html",
+   "to": "jobq/sim/world.ts"
+  },
+  {
+   "from": "06-replay/record.js",
+   "to": "06-replay/legacy/exporter.js"
+  },
+  {
+   "from": "06-replay/record.js",
+   "to": "06-replay/legacy/trace.js"
+  },
+  {
+   "from": "06-replay/replay.src.html",
+   "to": "tools/theme.css"
+  },
+  {
+   "from": "06-replay/replay.src.html",
+   "to": "06-replay/legacy/exporter.js"
+  },
+  {
+   "from": "09-game/game.src.html",
+   "to": "tools/theme.css"
+  },
+  {
+   "from": "09-game/game.src.html",
+   "to": "jobq/src/reducer.ts"
+  },
+  {
+   "from": "09-game/game.src.html",
+   "to": "jobq/sim/world.ts"
+  },
+  {
+   "from": "jobq/scripts/record-run.ts",
+   "to": "jobq/src/config.ts"
+  },
+  {
+   "from": "jobq/scripts/record-run.ts",
+   "to": "jobq/src/handler.ts"
+  },
+  {
+   "from": "jobq/scripts/record-run.ts",
+   "to": "jobq/src/runtime.ts"
+  },
+  {
+   "from": "jobq/sim/world.ts",
+   "to": "jobq/src/reducer.ts"
+  },
+  {
+   "from": "jobq/sim/world.ts",
+   "to": "jobq/src/types.ts"
+  },
+  {
+   "from": "jobq/src/config.ts",
+   "to": "jobq/src/types.ts"
+  },
+  {
+   "from": "jobq/src/handler.ts",
+   "to": "jobq/src/runtime.ts"
+  },
+  {
+   "from": "jobq/src/reducer.ts",
+   "to": "jobq/src/types.ts"
+  },
+  {
+   "from": "jobq/src/runtime.ts",
+   "to": "jobq/src/reducer.ts"
+  },
+  {
+   "from": "jobq/src/runtime.ts",
+   "to": "jobq/src/types.ts"
+  },
+  {
+   "from": "jobq/test/load.sim.test.ts",
+   "to": "jobq/sim/world.ts"
+  },
+  {
+   "from": "jobq/test/replay.test.ts",
+   "to": "jobq/src/reducer.ts"
+  },
+  {
+   "from": "jobq/test/replay.test.ts",
+   "to": "jobq/src/types.ts"
+  }
+ ],
+ "mostDependedOn": [
+  {
+   "file": "jobq/src/reducer.ts",
+   "count": 5
+  },
+  {
+   "file": "jobq/src/types.ts",
+   "count": 5
+  },
+  {
+   "file": "tools/theme.css",
+   "count": 4
+  },
+  {
+   "file": "04-before-after/before/src/types.ts",
+   "count": 3
+  },
+  {
+   "file": "jobq/sim/world.ts",
+   "count": 3
+  },
+  {
+   "file": "06-replay/legacy/exporter.js",
+   "count": 2
+  },
+  {
+   "file": "jobq/src/runtime.ts",
+   "count": 2
+  },
+  {
+   "file": "04-before-after/before/src/runtime.ts",
+   "count": 1
+  },
+  {
+   "file": "04-before-after/before/src/reducer.ts",
+   "count": 1
+  },
+  {
+   "file": "06-replay/legacy/trace.js",
+   "count": 1
+  },
+  {
+   "file": "jobq/src/config.ts",
+   "count": 1
+  },
+  {
+   "file": "jobq/src/handler.ts",
+   "count": 1
+  }
+ ]
+}

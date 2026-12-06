@@ -1,0 +1,392 @@
+{
+  "now": 3217,
+  "config": {
+    "workers": 3,
+    "maxQueue": 6,
+    "maxAttempts": 3,
+    "backoffMs": 150,
+    "timeoutMs": 500
+  },
+  "jobs": {
+    "web-1": {
+      "id": "web-1",
+      "client": "web",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 0,
+      "startedAt": 0,
+      "retryAt": null,
+      "lastError": null
+    },
+    "mobile-1": {
+      "id": "mobile-1",
+      "client": "mobile",
+      "status": "succeeded",
+      "attempt": 3,
+      "worker": null,
+      "submittedAt": 1,
+      "startedAt": 1499,
+      "retryAt": null,
+      "lastError": "timeout"
+    },
+    "web-2": {
+      "id": "web-2",
+      "client": "web",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 141,
+      "startedAt": 141,
+      "retryAt": null,
+      "lastError": null
+    },
+    "mobile-2": {
+      "id": "mobile-2",
+      "client": "mobile",
+      "status": "failed",
+      "attempt": 3,
+      "worker": null,
+      "submittedAt": 211,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": "decode error"
+    },
+    "web-3": {
+      "id": "web-3",
+      "client": "web",
+      "status": "succeeded",
+      "attempt": 2,
+      "worker": null,
+      "submittedAt": 282,
+      "startedAt": 1446,
+      "retryAt": null,
+      "lastError": "timeout"
+    },
+    "mobile-3": {
+      "id": "mobile-3",
+      "client": "mobile",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 422,
+      "startedAt": 711,
+      "retryAt": null,
+      "lastError": null
+    },
+    "web-4": {
+      "id": "web-4",
+      "client": "web",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 423,
+      "startedAt": 782,
+      "retryAt": null,
+      "lastError": null
+    },
+    "web-5": {
+      "id": "web-5",
+      "client": "web",
+      "status": "succeeded",
+      "attempt": 2,
+      "worker": null,
+      "submittedAt": 563,
+      "startedAt": 1583,
+      "retryAt": null,
+      "lastError": "timeout"
+    },
+    "mobile-4": {
+      "id": "mobile-4",
+      "client": "mobile",
+      "status": "failed",
+      "attempt": 3,
+      "worker": null,
+      "submittedAt": 633,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": "decode error"
+    },
+    "web-6": {
+      "id": "web-6",
+      "client": "web",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 704,
+      "startedAt": 960,
+      "retryAt": null,
+      "lastError": null
+    },
+    "mobile-5": {
+      "id": "mobile-5",
+      "client": "mobile",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 843,
+      "startedAt": 1186,
+      "retryAt": null,
+      "lastError": null
+    },
+    "web-7": {
+      "id": "web-7",
+      "client": "web",
+      "status": "succeeded",
+      "attempt": 2,
+      "worker": null,
+      "submittedAt": 844,
+      "startedAt": 1807,
+      "retryAt": null,
+      "lastError": "decode error"
+    },
+    "batch-1": {
+      "id": "batch-1",
+      "client": "batch",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 901,
+      "startedAt": 1376,
+      "retryAt": null,
+      "lastError": null
+    },
+    "batch-2": {
+      "id": "batch-2",
+      "client": "batch",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 901,
+      "startedAt": 1432,
+      "retryAt": null,
+      "lastError": null
+    },
+    "batch-3": {
+      "id": "batch-3",
+      "client": "batch",
+      "status": "rejected",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 901,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": null
+    },
+    "batch-4": {
+      "id": "batch-4",
+      "client": "batch",
+      "status": "rejected",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 901,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": null
+    },
+    "batch-5": {
+      "id": "batch-5",
+      "client": "batch",
+      "status": "rejected",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 902,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": null
+    },
+    "batch-6": {
+      "id": "batch-6",
+      "client": "batch",
+      "status": "rejected",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 902,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": null
+    },
+    "batch-7": {
+      "id": "batch-7",
+      "client": "batch",
+      "status": "rejected",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 902,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": null
+    },
+    "batch-8": {
+      "id": "batch-8",
+      "client": "batch",
+      "status": "rejected",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 902,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": null
+    },
+    "batch-9": {
+      "id": "batch-9",
+      "client": "batch",
+      "status": "rejected",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 902,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": null
+    },
+    "batch-10": {
+      "id": "batch-10",
+      "client": "batch",
+      "status": "rejected",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 902,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": null
+    },
+    "web-8": {
+      "id": "web-8",
+      "client": "web",
+      "status": "rejected",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 985,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": null
+    },
+    "mobile-6": {
+      "id": "mobile-6",
+      "client": "mobile",
+      "status": "rejected",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 1053,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": null
+    },
+    "web-9": {
+      "id": "web-9",
+      "client": "web",
+      "status": "rejected",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 1125,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": null
+    },
+    "mobile-7": {
+      "id": "mobile-7",
+      "client": "mobile",
+      "status": "rejected",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 1264,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": null
+    },
+    "web-10": {
+      "id": "web-10",
+      "client": "web",
+      "status": "rejected",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 1265,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": null
+    },
+    "web-11": {
+      "id": "web-11",
+      "client": "web",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 1406,
+      "startedAt": 1520,
+      "retryAt": null,
+      "lastError": null
+    },
+    "mobile-8": {
+      "id": "mobile-8",
+      "client": "mobile",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 1474,
+      "startedAt": 1575,
+      "retryAt": null,
+      "lastError": null
+    },
+    "web-12": {
+      "id": "web-12",
+      "client": "web",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 1546,
+      "startedAt": 1723,
+      "retryAt": null,
+      "lastError": null
+    },
+    "mobile-9": {
+      "id": "mobile-9",
+      "client": "mobile",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 1684,
+      "startedAt": 1858,
+      "retryAt": null,
+      "lastError": null
+    },
+    "web-13": {
+      "id": "web-13",
+      "client": "web",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 1686,
+      "startedAt": 1953,
+      "retryAt": null,
+      "lastError": null
+    },
+    "web-14": {
+      "id": "web-14",
+      "client": "web",
+      "status": "succeeded",
+      "attempt": 1,
+      "worker": null,
+      "submittedAt": 1827,
+      "startedAt": 1994,
+      "retryAt": null,
+      "lastError": null
+    },
+    "mobile-10": {
+      "id": "mobile-10",
+      "client": "mobile",
+      "status": "failed",
+      "attempt": 3,
+      "worker": null,
+      "submittedAt": 1894,
+      "startedAt": null,
+      "retryAt": null,
+      "lastError": "timeout"
+    }
+  },
+  "queue": [],
+  "slots": [
+    null,
+    null,
+    null
+  ]
+}

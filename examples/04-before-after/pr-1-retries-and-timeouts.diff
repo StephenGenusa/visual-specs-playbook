@@ -1,0 +1,286 @@
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -9,23 +9,29 @@
+ export type JobStatus =
+   | 'queued'     // waiting for a free worker
+   | 'running'    // a worker is executing it
++  | 'backoff'    // failed or timed out; waiting until retryAt to queue again
+   | 'succeeded'  // final
+-  | 'failed'     // final: the handler threw
++  | 'failed'     // final: out of attempts
+   | 'rejected';  // final: the queue was full when it was submitted
+ 
+ export interface Job {
+   id: JobId;
+   client: ClientId;
+   status: JobStatus;
++  attempt: number;              // 1-based number of the current attempt
+   worker: WorkerSlot | null;    // set only while running
+   submittedAt: number;
+-  startedAt: number | null;
++  startedAt: number | null;     // start of the current attempt
++  retryAt: number | null;       // set only while in backoff
+   lastError: string | null;
+ }
+ 
+ export interface Config {
+   workers: number;      // size of the worker pool
+   maxQueue: number;     // new submissions beyond this are rejected
++  maxAttempts: number;  // attempts per job, including the first
++  backoffMs: number;    // delay before attempt 2; doubles after each failure
++  timeoutMs: number;    // a running attempt older than this is cancelled
+ }
+ 
+ export interface State {
+@@ -38,10 +44,13 @@
+ 
+ export type Event =
+   | { type: 'submitted'; at: number; job: JobId; client: ClientId }
+-  | { type: 'finished'; at: number; job: JobId; ok: boolean; error?: string };
++  | { type: 'finished'; at: number; job: JobId; attempt: number; ok: boolean; error?: string }
++  | { type: 'tick'; at: number };
+ 
+ export type Effect =
+-  | { type: 'start'; job: JobId; worker: WorkerSlot }
++  | { type: 'start'; job: JobId; attempt: number; worker: WorkerSlot }
++  | { type: 'cancel'; job: JobId; attempt: number; worker: WorkerSlot }
++  | { type: 'wakeAt'; at: number }
+   | { type: 'notify'; job: JobId; client: ClientId; outcome: 'succeeded' | 'failed' | 'rejected' };
+ 
+ // Names the reducer branch that handled an event, for debugging and the
+@@ -51,8 +60,12 @@
+   | 'submitted/rejected'
+   | 'submitted/duplicate'
+   | 'finished/succeeded'
++  | 'finished/retry'
+   | 'finished/failed'
+-  | 'finished/stale';
++  | 'finished/stale'
++  | 'tick/timeout'
++  | 'tick/retry-due'
++  | 'tick/idle';
+ 
+ export interface Result {
+   state: State;
+--- a/src/reducer.ts
++++ b/src/reducer.ts
+@@ -25,8 +25,8 @@
+         return { state, effects: [], branch: 'submitted/duplicate' };
+       }
+       const job: Job = {
+-        id: event.job, client: event.client, status: 'queued',
+-        worker: null, submittedAt: s.now, startedAt: null, lastError: null,
++        id: event.job, client: event.client, status: 'queued', attempt: 1,
++        worker: null, submittedAt: s.now, startedAt: null, retryAt: null, lastError: null,
+       };
+       s.jobs[job.id] = job;
+       if (s.queue.length >= s.config.maxQueue) {
+@@ -39,8 +39,9 @@
+ 
+     case 'finished': {
+       const job = s.jobs[event.job];
+-      // A result for a job that is not running. Ignore it.
+-      if (!job || job.status !== 'running') {
++      // A result for an attempt we no longer wait for: it timed out and was
++      // retried, or the job already ended. Ignore it.
++      if (!job || job.status !== 'running' || job.attempt !== event.attempt) {
+         return { state, effects: [], branch: 'finished/stale' };
+       }
+       releaseWorker(s, job);
+@@ -48,11 +49,50 @@
+         job.status = 'succeeded';
+         return assignWorkers(s, [{ type: 'notify', job: job.id, client: job.client, outcome: 'succeeded' }], 'finished/succeeded');
+       }
+-      job.status = 'failed';
+-      job.lastError = event.error ?? 'error';
+-      return assignWorkers(s, [{ type: 'notify', job: job.id, client: job.client, outcome: 'failed' }], 'finished/failed');
++      const effects: Effect[] = [];
++      const branch = failAttempt(s, job, event.error ?? 'error', effects) ? 'finished/retry' : 'finished/failed';
++      return assignWorkers(s, effects, branch);
+     }
++
++    case 'tick': {
++      const effects: Effect[] = [];
++      let branch: Branch = 'tick/idle';
++      for (const job of Object.values(s.jobs)) {
++        if (job.status === 'running' && job.startedAt !== null && s.now - job.startedAt >= s.config.timeoutMs) {
++          effects.push({ type: 'cancel', job: job.id, attempt: job.attempt, worker: job.worker as number });
++          releaseWorker(s, job);
++          failAttempt(s, job, 'timeout', effects);
++          branch = 'tick/timeout';
++        }
++      }
++      for (const job of Object.values(s.jobs)) {
++        if (job.status === 'backoff' && job.retryAt !== null && job.retryAt <= s.now) {
++          job.status = 'queued';
++          job.attempt += 1;
++          job.retryAt = null;
++          s.queue.push(job.id); // retries are not subject to maxQueue
++          if (branch === 'tick/idle') branch = 'tick/retry-due';
++        }
++      }
++      return assignWorkers(s, effects, branch);
++    }
++  }
++}
++
++// Moves a job that just failed or timed out into backoff, or to failed when
++// it has no attempts left. Returns true if it will be retried.
++function failAttempt(s: State, job: Job, error: string, effects: Effect[]): boolean {
++  job.lastError = error;
++  job.startedAt = null;
++  if (job.attempt < s.config.maxAttempts) {
++    job.status = 'backoff';
++    job.retryAt = s.now + s.config.backoffMs * 2 ** (job.attempt - 1);
++    effects.push({ type: 'wakeAt', at: job.retryAt });
++    return true;
+   }
++  job.status = 'failed';
++  effects.push({ type: 'notify', job: job.id, client: job.client, outcome: 'failed' });
++  return false;
+ }
+ 
+ function releaseWorker(s: State, job: Job): void {
+@@ -69,7 +109,8 @@
+     job.status = 'running';
+     job.worker = w;
+     job.startedAt = s.now;
+-    effects.push({ type: 'start', job: job.id, worker: w });
++    effects.push({ type: 'start', job: job.id, attempt: job.attempt, worker: w });
++    effects.push({ type: 'wakeAt', at: s.now + s.config.timeoutMs });
+   }
+   return { state: s, effects, branch };
+ }
+--- a/src/runtime.ts
++++ b/src/runtime.ts
+@@ -1,12 +1,12 @@
+-// The imperative shell around the reducer. It owns the clock and the worker
+-// handlers, feeds every event to reduce(), and carries out the
++// The imperative shell around the reducer. It owns the clock, the timers and
++// the worker handlers, feeds every event to reduce(), and carries out the
+ // effects that come back.
+ 
+ import { writeFileSync } from 'node:fs';
+ import { initialState, reduce } from './reducer.ts';
+ import type { ClientId, Config, Effect, Event, JobId, State } from './types.ts';
+ 
+-export type Handler = (job: JobId) => Promise<void>;
++export type Handler = (job: JobId, attempt: number, signal: AbortSignal) => Promise<void>;
+ export type Outcome = Extract<Effect, { type: 'notify' }>;
+ 
+ export interface RuntimeOptions {
+@@ -20,7 +20,8 @@
+ export class Runtime {
+   state: State;
+   private readonly t0 = performance.now();
+-  private readonly running = new Set<JobId>();
++  private readonly running = new Map<string, AbortController>();
++  private readonly timers = new Set<ReturnType<typeof setTimeout>>();
+   private readonly recording: string[] = [];
+   private seq = 0;
+   private readonly handler: Handler;
+@@ -55,36 +56,56 @@
+   private perform(effect: Effect): void {
+     switch (effect.type) {
+       case 'start':
+-        return this.startWorker(effect.job);
++        return this.startWorker(effect.job, effect.attempt);
++      case 'cancel':
++        this.running.get(key(effect.job, effect.attempt))?.abort();
++        return;
++      case 'wakeAt':
++        return this.wakeAt(effect.at);
+       case 'notify':
+         this.opts.onNotify?.(effect);
+         return;
+     }
+   }
+ 
+-  private startWorker(job: JobId): void {
+-    this.running.add(job);
+-    this.handler(job).then(
+-      () => this.complete(job, true),
+-      (err: Error) => this.complete(job, false, err.message),
++  private startWorker(job: JobId, attempt: number): void {
++    const ctrl = new AbortController();
++    this.running.set(key(job, attempt), ctrl);
++    this.handler(job, attempt, ctrl.signal).then(
++      () => this.complete(job, attempt, true),
++      (err: Error) => this.complete(job, attempt, false, err.message),
+     );
+   }
+ 
+-  private complete(job: JobId, ok: boolean, error?: string): void {
+-    this.running.delete(job);
++  private complete(job: JobId, attempt: number, ok: boolean, error?: string): void {
++    this.running.delete(key(job, attempt));
+     this.dispatch(ok
+-      ? { type: 'finished', at: this.now(), job, ok }
+-      : { type: 'finished', at: this.now(), job, ok, error });
++      ? { type: 'finished', at: this.now(), job, attempt, ok }
++      : { type: 'finished', at: this.now(), job, attempt, ok, error });
++  }
++
++  private wakeAt(at: number): void {
++    const timer = setTimeout(() => {
++      this.timers.delete(timer);
++      this.dispatch({ type: 'tick', at: this.now() });
++    }, Math.max(0, at - this.now()));
++    this.timers.add(timer);
+   }
+ 
+   // Resolves once every job has reached a final state and nothing is running.
+   async idle(pollMs = 25): Promise<void> {
+     const busy = () => this.running.size > 0 ||
+-      Object.values(this.state.jobs).some((j) => j.status === 'queued' || j.status === 'running');
++      Object.values(this.state.jobs).some((j) => j.status === 'queued' || j.status === 'running' || j.status === 'backoff');
+     while (busy()) await new Promise((r) => setTimeout(r, pollMs));
+   }
+ 
+   close(): void {
++    for (const t of this.timers) clearTimeout(t);
++    this.timers.clear();
+     if (this.opts.recordPath) writeFileSync(this.opts.recordPath, this.recording.join('\n') + '\n');
+   }
+ }
++
++function key(job: JobId, attempt: number): string {
++  return `${job}#${attempt}`;
++}
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -3,4 +3,7 @@
+ export const defaultConfig: Config = {
+   workers: 3,
+   maxQueue: 6,
++  maxAttempts: 3,
++  backoffMs: 150,
++  timeoutMs: 500,
+ };
+--- a/src/handler.ts
++++ b/src/handler.ts
+@@ -1,11 +1,21 @@
+ // The job handler used for the example runs: a stand-in for rendering a
+-// thumbnail. It takes real time and fails some of the time.
++// thumbnail. It takes real time, fails some of the time, and sometimes hangs
++// in a library call that ignores cancellation, as real handlers do.
+ 
+ import type { Handler } from './runtime.ts';
+ 
+-export const renderThumbnail: Handler = (_job) =>
++export const renderThumbnail: Handler = (_job, _attempt, signal) =>
+   new Promise((resolve, reject) => {
+     const roll = Math.random();
++    if (roll < 0.08) {
++      // Hangs past the timeout and ignores the abort signal.
++      setTimeout(resolve, 900);
++      return;
++    }
+     const ms = 60 + Math.floor(Math.random() * 180);
+-    setTimeout(() => (roll < 0.2 ? reject(new Error('decode error')) : resolve()), ms);
++    const timer = setTimeout(() => (roll < 0.28 ? reject(new Error('decode error')) : resolve()), ms);
++    signal.addEventListener('abort', () => {
++      clearTimeout(timer);
++      reject(new Error('cancelled'));
++    });
+   });

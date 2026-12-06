@@ -1,0 +1,927 @@
+{
+ "operation": "submit one job, 'thumb-1' from client 'web', through Runtime with the real renderThumbnail handler and defaultConfig",
+ "testData": "Math.random replaced by mulberry32(7) so the handler's random duration and failure are repeatable. Seed 7 is the first of seeds 1 to 10 whose run includes a retry.",
+ "hooks": 17,
+ "entered": 78,
+ "trace": [
+  {
+   "fn": "constructor",
+   "file": "jobq/src/runtime.ts",
+   "line": 30,
+   "t": 3.42,
+   "caller": {
+    "fn": "",
+    "file": "jobq/operation.ts",
+    "line": 18
+   }
+  },
+  {
+   "fn": "initialState",
+   "file": "jobq/src/reducer.ts",
+   "line": 8,
+   "t": 3.56,
+   "caller": {
+    "fn": "new",
+    "file": "jobq/src/runtime.ts",
+    "line": 33
+   }
+  },
+  {
+   "fn": "submit",
+   "file": "jobq/src/runtime.ts",
+   "line": 41,
+   "t": 3.65,
+   "caller": {
+    "fn": "",
+    "file": "jobq/operation.ts",
+    "line": 19
+   }
+  },
+  {
+   "fn": "now",
+   "file": "jobq/src/runtime.ts",
+   "line": 37,
+   "t": 3.68,
+   "caller": {
+    "fn": "submit",
+    "file": "jobq/src/runtime.ts",
+    "line": 42
+   }
+  },
+  {
+   "fn": "dispatch",
+   "file": "jobq/src/runtime.ts",
+   "line": 45,
+   "t": 3.78,
+   "caller": {
+    "fn": "submit",
+    "file": "jobq/src/runtime.ts",
+    "line": 42
+   }
+  },
+  {
+   "fn": "reduce",
+   "file": "jobq/src/reducer.ts",
+   "line": 18,
+   "t": 3.94,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 51
+   }
+  },
+  {
+   "fn": "assignWorkers",
+   "file": "jobq/src/reducer.ts",
+   "line": 104,
+   "t": 4.05,
+   "caller": {
+    "fn": "reduce",
+    "file": "jobq/src/reducer.ts",
+    "line": 37
+   }
+  },
+  {
+   "fn": "perform",
+   "file": "jobq/src/runtime.ts",
+   "line": 56,
+   "t": 4.11,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 53
+   }
+  },
+  {
+   "fn": "startWorker",
+   "file": "jobq/src/runtime.ts",
+   "line": 71,
+   "t": 4.16,
+   "caller": {
+    "fn": "perform",
+    "file": "jobq/src/runtime.ts",
+    "line": 59
+   }
+  },
+  {
+   "fn": "key",
+   "file": "jobq/src/runtime.ts",
+   "line": 109,
+   "t": 4.23,
+   "caller": {
+    "fn": "startWorker",
+    "file": "jobq/src/runtime.ts",
+    "line": 73
+   }
+  },
+  {
+   "fn": "renderThumbnail",
+   "file": "jobq/src/handler.ts",
+   "line": 7,
+   "t": 4.35,
+   "caller": {
+    "fn": "startWorker",
+    "file": "jobq/src/runtime.ts",
+    "line": 74
+   }
+  },
+  {
+   "fn": "perform",
+   "file": "jobq/src/runtime.ts",
+   "line": 56,
+   "t": 8.04,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 53
+   }
+  },
+  {
+   "fn": "wakeAt",
+   "file": "jobq/src/runtime.ts",
+   "line": 87,
+   "t": 8.13,
+   "caller": {
+    "fn": "perform",
+    "file": "jobq/src/runtime.ts",
+    "line": 64
+   }
+  },
+  {
+   "fn": "now",
+   "file": "jobq/src/runtime.ts",
+   "line": 37,
+   "t": 8.15,
+   "caller": {
+    "fn": "wakeAt",
+    "file": "jobq/src/runtime.ts",
+    "line": 91
+   }
+  },
+  {
+   "fn": "idle",
+   "file": "jobq/src/runtime.ts",
+   "line": 96,
+   "t": 8.23,
+   "caller": {
+    "fn": "",
+    "file": "jobq/operation.ts",
+    "line": 20
+   }
+  },
+  {
+   "fn": "now",
+   "file": "jobq/src/runtime.ts",
+   "line": 37,
+   "t": 504,
+   "caller": {
+    "fn": "_onTimeout",
+    "file": "jobq/src/runtime.ts",
+    "line": 90
+   }
+  },
+  {
+   "fn": "dispatch",
+   "file": "jobq/src/runtime.ts",
+   "line": 45,
+   "t": 504.09,
+   "caller": {
+    "fn": "_onTimeout",
+    "file": "jobq/src/runtime.ts",
+    "line": 90
+   }
+  },
+  {
+   "fn": "reduce",
+   "file": "jobq/src/reducer.ts",
+   "line": 18,
+   "t": 504.22,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 51
+   }
+  },
+  {
+   "fn": "releaseWorker",
+   "file": "jobq/src/reducer.ts",
+   "line": 98,
+   "t": 504.67,
+   "caller": {
+    "fn": "reduce",
+    "file": "jobq/src/reducer.ts",
+    "line": 63
+   }
+  },
+  {
+   "fn": "failAttempt",
+   "file": "jobq/src/reducer.ts",
+   "line": 84,
+   "t": 504.91,
+   "caller": {
+    "fn": "reduce",
+    "file": "jobq/src/reducer.ts",
+    "line": 64
+   }
+  },
+  {
+   "fn": "assignWorkers",
+   "file": "jobq/src/reducer.ts",
+   "line": 104,
+   "t": 505.02,
+   "caller": {
+    "fn": "reduce",
+    "file": "jobq/src/reducer.ts",
+    "line": 77
+   }
+  },
+  {
+   "fn": "perform",
+   "file": "jobq/src/runtime.ts",
+   "line": 56,
+   "t": 505.08,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 53
+   }
+  },
+  {
+   "fn": "key",
+   "file": "jobq/src/runtime.ts",
+   "line": 109,
+   "t": 505.13,
+   "caller": {
+    "fn": "perform",
+    "file": "jobq/src/runtime.ts",
+    "line": 61
+   }
+  },
+  {
+   "fn": "perform",
+   "file": "jobq/src/runtime.ts",
+   "line": 56,
+   "t": 505.75,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 53
+   }
+  },
+  {
+   "fn": "wakeAt",
+   "file": "jobq/src/runtime.ts",
+   "line": 87,
+   "t": 505.81,
+   "caller": {
+    "fn": "perform",
+    "file": "jobq/src/runtime.ts",
+    "line": 64
+   }
+  },
+  {
+   "fn": "now",
+   "file": "jobq/src/runtime.ts",
+   "line": 37,
+   "t": 505.87,
+   "caller": {
+    "fn": "wakeAt",
+    "file": "jobq/src/runtime.ts",
+    "line": 91
+   }
+  },
+  {
+   "fn": "now",
+   "file": "jobq/src/runtime.ts",
+   "line": 37,
+   "t": 654.05,
+   "caller": {
+    "fn": "_onTimeout",
+    "file": "jobq/src/runtime.ts",
+    "line": 90
+   }
+  },
+  {
+   "fn": "dispatch",
+   "file": "jobq/src/runtime.ts",
+   "line": 45,
+   "t": 654.09,
+   "caller": {
+    "fn": "_onTimeout",
+    "file": "jobq/src/runtime.ts",
+    "line": 90
+   }
+  },
+  {
+   "fn": "reduce",
+   "file": "jobq/src/reducer.ts",
+   "line": 18,
+   "t": 654.13,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 51
+   }
+  },
+  {
+   "fn": "assignWorkers",
+   "file": "jobq/src/reducer.ts",
+   "line": 104,
+   "t": 654.22,
+   "caller": {
+    "fn": "reduce",
+    "file": "jobq/src/reducer.ts",
+    "line": 77
+   }
+  },
+  {
+   "fn": "perform",
+   "file": "jobq/src/runtime.ts",
+   "line": 56,
+   "t": 654.26,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 53
+   }
+  },
+  {
+   "fn": "startWorker",
+   "file": "jobq/src/runtime.ts",
+   "line": 71,
+   "t": 654.28,
+   "caller": {
+    "fn": "perform",
+    "file": "jobq/src/runtime.ts",
+    "line": 59
+   }
+  },
+  {
+   "fn": "key",
+   "file": "jobq/src/runtime.ts",
+   "line": 109,
+   "t": 654.3,
+   "caller": {
+    "fn": "startWorker",
+    "file": "jobq/src/runtime.ts",
+    "line": 73
+   }
+  },
+  {
+   "fn": "renderThumbnail",
+   "file": "jobq/src/handler.ts",
+   "line": 7,
+   "t": 654.33,
+   "caller": {
+    "fn": "startWorker",
+    "file": "jobq/src/runtime.ts",
+    "line": 74
+   }
+  },
+  {
+   "fn": "perform",
+   "file": "jobq/src/runtime.ts",
+   "line": 56,
+   "t": 654.37,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 53
+   }
+  },
+  {
+   "fn": "wakeAt",
+   "file": "jobq/src/runtime.ts",
+   "line": 87,
+   "t": 654.39,
+   "caller": {
+    "fn": "perform",
+    "file": "jobq/src/runtime.ts",
+    "line": 64
+   }
+  },
+  {
+   "fn": "now",
+   "file": "jobq/src/runtime.ts",
+   "line": 37,
+   "t": 654.41,
+   "caller": {
+    "fn": "wakeAt",
+    "file": "jobq/src/runtime.ts",
+    "line": 91
+   }
+  },
+  {
+   "fn": "complete",
+   "file": "jobq/src/runtime.ts",
+   "line": 80,
+   "t": 905.55,
+   "caller": {
+    "fn": "",
+    "file": "jobq/src/runtime.ts",
+    "line": 75
+   }
+  },
+  {
+   "fn": "key",
+   "file": "jobq/src/runtime.ts",
+   "line": 109,
+   "t": 905.65,
+   "caller": {
+    "fn": "complete",
+    "file": "jobq/src/runtime.ts",
+    "line": 81
+   }
+  },
+  {
+   "fn": "now",
+   "file": "jobq/src/runtime.ts",
+   "line": 37,
+   "t": 905.73,
+   "caller": {
+    "fn": "complete",
+    "file": "jobq/src/runtime.ts",
+    "line": 83
+   }
+  },
+  {
+   "fn": "dispatch",
+   "file": "jobq/src/runtime.ts",
+   "line": 45,
+   "t": 905.78,
+   "caller": {
+    "fn": "complete",
+    "file": "jobq/src/runtime.ts",
+    "line": 82
+   }
+  },
+  {
+   "fn": "reduce",
+   "file": "jobq/src/reducer.ts",
+   "line": 18,
+   "t": 905.94,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 51
+   }
+  },
+  {
+   "fn": "now",
+   "file": "jobq/src/runtime.ts",
+   "line": 37,
+   "t": 1155.13,
+   "caller": {
+    "fn": "_onTimeout",
+    "file": "jobq/src/runtime.ts",
+    "line": 90
+   }
+  },
+  {
+   "fn": "dispatch",
+   "file": "jobq/src/runtime.ts",
+   "line": 45,
+   "t": 1155.25,
+   "caller": {
+    "fn": "_onTimeout",
+    "file": "jobq/src/runtime.ts",
+    "line": 90
+   }
+  },
+  {
+   "fn": "reduce",
+   "file": "jobq/src/reducer.ts",
+   "line": 18,
+   "t": 1155.36,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 51
+   }
+  },
+  {
+   "fn": "releaseWorker",
+   "file": "jobq/src/reducer.ts",
+   "line": 98,
+   "t": 1155.58,
+   "caller": {
+    "fn": "reduce",
+    "file": "jobq/src/reducer.ts",
+    "line": 63
+   }
+  },
+  {
+   "fn": "failAttempt",
+   "file": "jobq/src/reducer.ts",
+   "line": 84,
+   "t": 1155.67,
+   "caller": {
+    "fn": "reduce",
+    "file": "jobq/src/reducer.ts",
+    "line": 64
+   }
+  },
+  {
+   "fn": "assignWorkers",
+   "file": "jobq/src/reducer.ts",
+   "line": 104,
+   "t": 1155.77,
+   "caller": {
+    "fn": "reduce",
+    "file": "jobq/src/reducer.ts",
+    "line": 77
+   }
+  },
+  {
+   "fn": "perform",
+   "file": "jobq/src/runtime.ts",
+   "line": 56,
+   "t": 1155.83,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 53
+   }
+  },
+  {
+   "fn": "key",
+   "file": "jobq/src/runtime.ts",
+   "line": 109,
+   "t": 1155.89,
+   "caller": {
+    "fn": "perform",
+    "file": "jobq/src/runtime.ts",
+    "line": 61
+   }
+  },
+  {
+   "fn": "perform",
+   "file": "jobq/src/runtime.ts",
+   "line": 56,
+   "t": 1156.03,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 53
+   }
+  },
+  {
+   "fn": "wakeAt",
+   "file": "jobq/src/runtime.ts",
+   "line": 87,
+   "t": 1156.09,
+   "caller": {
+    "fn": "perform",
+    "file": "jobq/src/runtime.ts",
+    "line": 64
+   }
+  },
+  {
+   "fn": "now",
+   "file": "jobq/src/runtime.ts",
+   "line": 37,
+   "t": 1156.25,
+   "caller": {
+    "fn": "wakeAt",
+    "file": "jobq/src/runtime.ts",
+    "line": 91
+   }
+  },
+  {
+   "fn": "now",
+   "file": "jobq/src/runtime.ts",
+   "line": 37,
+   "t": 1455.89,
+   "caller": {
+    "fn": "_onTimeout",
+    "file": "jobq/src/runtime.ts",
+    "line": 90
+   }
+  },
+  {
+   "fn": "dispatch",
+   "file": "jobq/src/runtime.ts",
+   "line": 45,
+   "t": 1455.93,
+   "caller": {
+    "fn": "_onTimeout",
+    "file": "jobq/src/runtime.ts",
+    "line": 90
+   }
+  },
+  {
+   "fn": "reduce",
+   "file": "jobq/src/reducer.ts",
+   "line": 18,
+   "t": 1455.96,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 51
+   }
+  },
+  {
+   "fn": "assignWorkers",
+   "file": "jobq/src/reducer.ts",
+   "line": 104,
+   "t": 1456.04,
+   "caller": {
+    "fn": "reduce",
+    "file": "jobq/src/reducer.ts",
+    "line": 77
+   }
+  },
+  {
+   "fn": "perform",
+   "file": "jobq/src/runtime.ts",
+   "line": 56,
+   "t": 1456.07,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 53
+   }
+  },
+  {
+   "fn": "startWorker",
+   "file": "jobq/src/runtime.ts",
+   "line": 71,
+   "t": 1456.09,
+   "caller": {
+    "fn": "perform",
+    "file": "jobq/src/runtime.ts",
+    "line": 59
+   }
+  },
+  {
+   "fn": "key",
+   "file": "jobq/src/runtime.ts",
+   "line": 109,
+   "t": 1456.1,
+   "caller": {
+    "fn": "startWorker",
+    "file": "jobq/src/runtime.ts",
+    "line": 73
+   }
+  },
+  {
+   "fn": "renderThumbnail",
+   "file": "jobq/src/handler.ts",
+   "line": 7,
+   "t": 1456.13,
+   "caller": {
+    "fn": "startWorker",
+    "file": "jobq/src/runtime.ts",
+    "line": 74
+   }
+  },
+  {
+   "fn": "perform",
+   "file": "jobq/src/runtime.ts",
+   "line": 56,
+   "t": 1456.31,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 53
+   }
+  },
+  {
+   "fn": "wakeAt",
+   "file": "jobq/src/runtime.ts",
+   "line": 87,
+   "t": 1456.32,
+   "caller": {
+    "fn": "perform",
+    "file": "jobq/src/runtime.ts",
+    "line": 64
+   }
+  },
+  {
+   "fn": "now",
+   "file": "jobq/src/runtime.ts",
+   "line": 37,
+   "t": 1456.34,
+   "caller": {
+    "fn": "wakeAt",
+    "file": "jobq/src/runtime.ts",
+    "line": 91
+   }
+  },
+  {
+   "fn": "complete",
+   "file": "jobq/src/runtime.ts",
+   "line": 80,
+   "t": 1555.29,
+   "caller": {
+    "fn": "",
+    "file": "jobq/src/runtime.ts",
+    "line": 75
+   }
+  },
+  {
+   "fn": "key",
+   "file": "jobq/src/runtime.ts",
+   "line": 109,
+   "t": 1555.47,
+   "caller": {
+    "fn": "complete",
+    "file": "jobq/src/runtime.ts",
+    "line": 81
+   }
+  },
+  {
+   "fn": "now",
+   "file": "jobq/src/runtime.ts",
+   "line": 37,
+   "t": 1555.54,
+   "caller": {
+    "fn": "complete",
+    "file": "jobq/src/runtime.ts",
+    "line": 83
+   }
+  },
+  {
+   "fn": "dispatch",
+   "file": "jobq/src/runtime.ts",
+   "line": 45,
+   "t": 1555.58,
+   "caller": {
+    "fn": "complete",
+    "file": "jobq/src/runtime.ts",
+    "line": 82
+   }
+  },
+  {
+   "fn": "reduce",
+   "file": "jobq/src/reducer.ts",
+   "line": 18,
+   "t": 1555.66,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 51
+   }
+  },
+  {
+   "fn": "complete",
+   "file": "jobq/src/runtime.ts",
+   "line": 80,
+   "t": 1640.77,
+   "caller": {
+    "fn": "",
+    "file": "jobq/src/runtime.ts",
+    "line": 75
+   }
+  },
+  {
+   "fn": "key",
+   "file": "jobq/src/runtime.ts",
+   "line": 109,
+   "t": 1640.83,
+   "caller": {
+    "fn": "complete",
+    "file": "jobq/src/runtime.ts",
+    "line": 81
+   }
+  },
+  {
+   "fn": "now",
+   "file": "jobq/src/runtime.ts",
+   "line": 37,
+   "t": 1640.91,
+   "caller": {
+    "fn": "complete",
+    "file": "jobq/src/runtime.ts",
+    "line": 83
+   }
+  },
+  {
+   "fn": "dispatch",
+   "file": "jobq/src/runtime.ts",
+   "line": 45,
+   "t": 1640.97,
+   "caller": {
+    "fn": "complete",
+    "file": "jobq/src/runtime.ts",
+    "line": 82
+   }
+  },
+  {
+   "fn": "reduce",
+   "file": "jobq/src/reducer.ts",
+   "line": 18,
+   "t": 1641.06,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 51
+   }
+  },
+  {
+   "fn": "releaseWorker",
+   "file": "jobq/src/reducer.ts",
+   "line": 98,
+   "t": 1641.22,
+   "caller": {
+    "fn": "reduce",
+    "file": "jobq/src/reducer.ts",
+    "line": 47
+   }
+  },
+  {
+   "fn": "assignWorkers",
+   "file": "jobq/src/reducer.ts",
+   "line": 104,
+   "t": 1641.29,
+   "caller": {
+    "fn": "reduce",
+    "file": "jobq/src/reducer.ts",
+    "line": 50
+   }
+  },
+  {
+   "fn": "perform",
+   "file": "jobq/src/runtime.ts",
+   "line": 56,
+   "t": 1641.35,
+   "caller": {
+    "fn": "dispatch",
+    "file": "jobq/src/runtime.ts",
+    "line": 53
+   }
+  },
+  {
+   "fn": "close",
+   "file": "jobq/src/runtime.ts",
+   "line": 102,
+   "t": 1642.85,
+   "caller": {
+    "fn": "",
+    "file": "jobq/operation.ts",
+    "line": 21
+   }
+  }
+ ],
+ "events": [
+  {
+   "event": {
+    "type": "submitted",
+    "at": 0,
+    "job": "thumb-1",
+    "client": "web"
+   }
+  },
+  {
+   "event": {
+    "type": "tick",
+    "at": 501
+   }
+  },
+  {
+   "event": {
+    "type": "tick",
+    "at": 651
+   }
+  },
+  {
+   "event": {
+    "type": "finished",
+    "at": 903,
+    "job": "thumb-1",
+    "attempt": 1,
+    "ok": true
+   }
+  },
+  {
+   "event": {
+    "type": "tick",
+    "at": 1152
+   }
+  },
+  {
+   "event": {
+    "type": "tick",
+    "at": 1453
+   }
+  },
+  {
+   "event": {
+    "type": "finished",
+    "at": 1552,
+    "job": "thumb-1",
+    "attempt": 2,
+    "ok": true
+   }
+  },
+  {
+   "event": {
+    "type": "finished",
+    "at": 1638,
+    "job": "thumb-1",
+    "attempt": 3,
+    "ok": true
+   }
+  }
+ ]
+}

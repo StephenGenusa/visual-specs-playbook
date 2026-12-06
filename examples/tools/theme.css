@@ -1,0 +1,40 @@
+/* Shared look for the jobq example pages: a signal-box track diagram.
+   Ink lines on a pale enamel board; job states are signal-lamp colors. */
+:root {
+  --board: #e8ecee;
+  --panel: #f6f8f9;
+  --ink: #16304a;
+  --ink-soft: #4d6276;
+  --rule: #c3ccd3;
+  --queued: #2f6fb0;
+  --running: #d9980f;
+  --backoff: #8c6bc8;
+  --succeeded: #2e9a5e;
+  --failed: #c8423b;
+  --rejected: #8b939c;
+  --hilite: #fff3c4;
+  --sans: "Ubuntu", "Liberation Sans", system-ui, sans-serif;
+  --cond: "Ubuntu Condensed", "Liberation Sans Narrow", "Ubuntu", sans-serif;
+  --mono: "Ubuntu Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--board); color: var(--ink); font: 15px/1.45 var(--sans); }
+h1, h2, h3 { font-family: var(--cond); font-weight: 700; letter-spacing: 0.01em; margin: 0; }
+h1 { font-size: 26px; line-height: 1.1; }
+h2 { font-size: 20px; }
+h3 { font-size: 16px; }
+code, pre, .mono { font-family: var(--mono); font-size: 14px; }
+button, select, input { font: inherit; color: inherit; }
+button {
+  background: var(--panel); border: 1.5px solid var(--ink); border-radius: 3px;
+  padding: 3px 10px; cursor: pointer; font-family: var(--cond); font-size: 15px;
+}
+button:hover { background: #fff; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+:focus-visible { outline: 3px solid var(--running); outline-offset: 2px; }
+.lamp { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ink); vertical-align: -1px; }
+.lamp.queued { background: var(--queued); } .lamp.running { background: var(--running); }
+.lamp.backoff { background: var(--backoff); } .lamp.succeeded { background: var(--succeeded); }
+.lamp.failed { background: var(--failed); } .lamp.rejected { background: var(--rejected); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

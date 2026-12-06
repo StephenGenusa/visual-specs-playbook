@@ -1,0 +1,4 @@
+runs: 1000 (seeds 1..1000), 8 clients x 6 jobs, 159877 events in 12516 ms
+passed: 1000/1000
+worst-case wait for a worker: 1048 ms (seed 554)
+peak handlers executing, counting cancelled ones that ignored the cancel: 7 (seed 346)

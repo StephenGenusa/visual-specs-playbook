@@ -1,0 +1,20 @@
+Simulator                     state: source, cursor, playing, speed, view   # owns all navigation state
+├─ Toolbar                    hooks: none; reads cursor/playing/speed, sends step/play/seek
+│  ├─ StepButtons
+│  ├─ SpeedSelect             2 to 1000 steps per second
+│  └─ ScrubBar
+├─ SourcePicker               state: seed (input text only)   # loading a seed replaces Simulator.source
+├─ TrackBoard (SVG)           derived from steps[cursor]; owns nothing
+│  ├─ StageNode × 7           derived: jobs in that status
+│  ├─ Edge × 7                derived: traversal count, active edge
+│  └─ Token                   state: animation frame   # the only local state on the board
+├─ LayerStack                 derived; shown when view = layers
+│  └─ ClientLayer × clients   derived: that client's jobs per stage
+├─ WorkerPanel                derived: state.slots, colored by holder
+└─ Inspector                  derived from steps[cursor]; owns nothing
+   ├─ EventCard
+   ├─ StateDiff               before → after, changed fields only
+   ├─ SourceLine              branch → line in jobq/src/reducer.ts
+   └─ EventLog
+── module boundary ─────────────────────────────────────────────
+reducer.ts, world.ts          inlined unchanged; the page never re-implements a rule

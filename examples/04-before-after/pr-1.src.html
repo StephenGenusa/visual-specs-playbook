@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR 1: retries, backoff and timeouts for jobq</title>
+<style>
+/*@css tools/theme.css*/
+:root { --unchanged: #ffffff; --changed: var(--running); --new: var(--succeeded); --removed: var(--failed); }
+body { padding: 0 0 40px; }
+header { background: var(--panel); border-bottom: 2px solid var(--ink); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+header .wrap { padding-top: 18px; }
+header p { margin: 4px 0 12px; color: var(--ink-soft); }
+nav { display: flex; gap: 2px; flex-wrap: wrap; }
+nav a { font: 700 16px var(--cond); color: var(--ink); text-decoration: none; padding: 8px 16px; border: 2px solid transparent; border-bottom: 0; border-radius: 5px 5px 0 0; position: relative; top: 2px; }
+nav a[aria-current="page"] { background: var(--board); border-color: var(--ink); }
+nav a:hover { text-decoration: underline; }
+section.tab { display: none; padding-top: 22px; }
+section.tab.on { display: block; }
+p, li { max-width: 74ch; }
+.overview p { font-size: 18px; line-height: 1.55; }
+.legend { display: flex; gap: 18px; margin: 0 0 14px; font-family: var(--cond); font-size: 15px; flex-wrap: wrap; }
+.dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--ink); vertical-align: -2px; margin-right: 6px; }
+.dot.unchanged { background: var(--unchanged); } .dot.changed { background: var(--changed); }
+.dot.new { background: var(--new); } .dot.removed { background: var(--removed); }
+.flow { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.flow h2 { font-size: 22px; padding-bottom: 6px; border-bottom: 3px solid var(--ink); margin-bottom: 4px; }
+.step { display: grid; grid-template-columns: 28px 26px 1fr; align-items: start; gap: 4px; padding: 10px 4px; border-bottom: 1px solid var(--rule); min-height: 66px; }
+.step .n { font: 700 15px var(--cond); color: var(--ink-soft); padding-top: 1px; }
+.step .dot { margin-top: 3px; }
+.step b { font-family: var(--cond); font-size: 17px; }
+.step small { display: block; color: var(--ink-soft); font-size: 13.5px; }
+.step.none { color: var(--ink-soft); font-style: italic; }
+.step.none .n { visibility: hidden; }
+table.pieces { border-collapse: collapse; width: 100%; }
+table.pieces td, table.pieces th { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.pieces th { font: 700 15px var(--cond); color: var(--ink-soft); }
+table.pieces code { white-space: nowrap; }
+.guide ol { padding-left: 0; list-style: none; counter-reset: g; }
+.guide li { counter-increment: g; display: grid; grid-template-columns: 40px 1fr; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--rule); max-width: none; }
+.guide li::before { content: counter(g); font: 700 26px var(--cond); line-height: 1; }
+.guide .loc { font-family: var(--mono); background: #fff; border: 1.5px solid var(--rule); padding: 1px 6px; border-radius: 3px; }
+.limits li { margin-bottom: 10px; }
+.worse { color: var(--failed); font-weight: 700; }
+.unsure { border-left: 5px solid var(--running); background: #fff; padding: 8px 14px; margin: 16px 0; }
+pre.diff { background: #fff; border: 1.5px solid var(--rule); padding: 10px 0; overflow-x: auto; font-size: 13px; line-height: 1.35; max-height: 560px; }
+pre.diff span { display: block; padding: 0 12px; white-space: pre; }
+pre.diff .add { background: #e3f4e9; } pre.diff .del { background: #f9e1df; } pre.diff .hunk { color: var(--backoff); } pre.diff .file { font-weight: 700; background: var(--board); }
+details summary { cursor: pointer; font-family: var(--cond); font-size: 17px; margin-top: 18px; }
+@media (max-width: 760px) { .flow { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>PR 1: retry failed jobs with backoff, and time out hung ones</h1>
+    <p>jobq, 5 files changed: types.ts, reducer.ts, runtime.ts, config.ts, handler.ts. +115 −31 lines.</p>
+    <nav aria-label="Sections">
+      <a href="#overview">Overview</a><a href="#flow">User-visible flow</a><a href="#pieces">New pieces</a><a href="#limits">Limitations</a><a href="#guide">Review guide</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<section class="tab overview" id="overview">
+  <p>Before this change, a job whose handler threw was reported as failed at once, and a job whose handler hung kept its worker forever.</p>
+  <p>Now a failed or hung attempt is retried up to <code>maxAttempts</code> (3) times, waiting <code>backoffMs</code> (150 ms) before the second attempt and twice as long before each later one. An attempt that runs longer than <code>timeoutMs</code> (500 ms) is cancelled and counts as a failure.</p>
+  <p>To make this possible the reducer gains a <code>tick</code> event and two effects, <code>wakeAt</code> and <code>cancel</code>, and every result now names the attempt it belongs to, so a late result from a cancelled attempt is ignored.</p>
+</section>
+
+<section class="tab" id="flow">
+  <div class="legend"><span><span class="dot unchanged"></span>unchanged</span><span><span class="dot changed"></span>changed</span><span><span class="dot new"></span>new</span><span><span class="dot removed"></span>removed</span></div>
+  <div class="flow">
+    <div>
+      <h2>Before</h2>
+      <div class="step"><span class="n">1</span><span class="dot unchanged"></span><div><b>Client submits a job</b><small>accepted into the queue</small></div></div>
+      <div class="step"><span class="n">2</span><span class="dot unchanged"></span><div><b>Queue is full: job rejected</b><small>client notified <code>rejected</code> at once</small></div></div>
+      <div class="step"><span class="n">3</span><span class="dot unchanged"></span><div><b>Job waits for a free worker</b><small>oldest first</small></div></div>
+      <div class="step"><span class="n">4</span><span class="dot unchanged"></span><div><b>Job runs on a worker</b></div></div>
+      <div class="step"><span class="n">5</span><span class="dot removed"></span><div><b>Handler throws: job failed</b><small>client notified <code>failed</code> at once, no second try</small></div></div>
+      <div class="step none"><span class="n"></span><span></span><div>No equivalent step</div></div>
+      <div class="step"><span class="n">6</span><span class="dot changed"></span><div><b>Handler hangs: worker held forever</b><small>client is never notified; the pool shrinks by one</small></div></div>
+      <div class="step none"><span class="n"></span><span></span><div>No equivalent step</div></div>
+      <div class="step"><span class="n">7</span><span class="dot unchanged"></span><div><b>Handler returns: job succeeded</b><small>client notified <code>succeeded</code></small></div></div>
+    </div>
+    <div>
+      <h2>After</h2>
+      <div class="step"><span class="n">1</span><span class="dot unchanged"></span><div><b>Client submits a job</b><small>accepted into the queue as attempt 1</small></div></div>
+      <div class="step"><span class="n">2</span><span class="dot unchanged"></span><div><b>Queue is full: job rejected</b><small>client notified <code>rejected</code> at once</small></div></div>
+      <div class="step"><span class="n">3</span><span class="dot unchanged"></span><div><b>Job waits for a free worker</b><small>oldest first; retries join the back of the queue</small></div></div>
+      <div class="step"><span class="n">4</span><span class="dot unchanged"></span><div><b>Job runs on a worker</b></div></div>
+      <div class="step"><span class="n">5</span><span class="dot new"></span><div><b>Handler throws: job backs off, then retries</b><small>waits 150 ms before attempt 2, 300 ms before attempt 3</small></div></div>
+      <div class="step"><span class="n">6</span><span class="dot new"></span><div><b>Attempt 3 fails: job failed</b><small>client notified <code>failed</code>, at least 450 ms later than before</small></div></div>
+      <div class="step"><span class="n">7</span><span class="dot changed"></span><div><b>Handler hangs: cancelled at 500 ms</b><small>worker freed; counts as a failed attempt and retries</small></div></div>
+      <div class="step"><span class="n">8</span><span class="dot new"></span><div><b>Late result from a cancelled attempt: ignored</b><small>reducer branch <code>finished/stale</code></small></div></div>
+      <div class="step"><span class="n">9</span><span class="dot unchanged"></span><div><b>Handler returns: job succeeded</b><small>client notified <code>succeeded</code></small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="pieces">
+  <table class="pieces">
+    <tr><th>Piece</th><th>Where</th><th>Why it exists</th></tr>
+    <tr><td><code>'backoff'</code> status</td><td>types.ts:12</td><td>A job between a failed attempt and its retry.</td></tr>
+    <tr><td><code>Job.attempt</code></td><td>types.ts:21</td><td>Tells the current attempt apart from earlier ones that may still report.</td></tr>
+    <tr><td><code>Job.retryAt</code></td><td>types.ts:25</td><td>When a job in backoff is due to queue again.</td></tr>
+    <tr><td><code>Config.maxAttempts</code>, <code>backoffMs</code>, <code>timeoutMs</code></td><td>types.ts:32–34</td><td>The three settings the retry policy needs.</td></tr>
+    <tr><td><code>tick</code> event</td><td>types.ts:48</td><td>The clock reaching a time the reducer asked to be woken at. The reducer cannot read the clock itself.</td></tr>
+    <tr><td><code>finished.attempt</code></td><td>types.ts:47</td><td>Lets the reducer ignore a result from a superseded attempt.</td></tr>
+    <tr><td><code>wakeAt</code> effect</td><td>types.ts:53</td><td>Asks the runtime for a <code>tick</code> at a time: a timeout deadline or a retry time.</td></tr>
+    <tr><td><code>cancel</code> effect</td><td>types.ts:52</td><td>Asks the runtime to abort a timed-out attempt.</td></tr>
+    <tr><td><code>case 'tick'</code></td><td>reducer.ts:57</td><td>Times out old attempts, then queues retries that are due.</td></tr>
+    <tr><td><code>failAttempt()</code></td><td>reducer.ts:84</td><td>One place that decides between backoff and final failure, shared by errors and timeouts.</td></tr>
+    <tr><td><code>Runtime.wakeAt()</code></td><td>runtime.ts:87</td><td>Turns a <code>wakeAt</code> effect into a timer that dispatches <code>tick</code>.</td></tr>
+    <tr><td><code>key(job, attempt)</code></td><td>runtime.ts:109</td><td>Tracks running handlers per attempt, so cancel aborts the right one.</td></tr>
+    <tr><td><code>Handler</code> signature</td><td>runtime.ts:9</td><td>Handlers now receive the attempt number and an <code>AbortSignal</code>.</td></tr>
+  </table>
+</section>
+
+<section class="tab limits" id="limits">
+  <ul>
+    <li><b>Cancel is a request, not a guarantee.</b> A handler that ignores its <code>AbortSignal</code> keeps running after its worker is given to another job. The load simulation saw up to 7 handlers executing at once with a pool of 3 (<code>jobq/reports/load-sim.txt</code>).</li>
+    <li><b>Retries bypass <code>maxQueue</code></b> (reducer.ts:73), so the queue can grow past its limit when many jobs fail together.</li>
+    <li><b>No jitter in the backoff.</b> Jobs that fail together retry together.</li>
+    <li><b>Jobs run at least once, not exactly once.</b> A timed-out attempt can still finish its work after the retry starts, so handlers must be safe to run twice.</li>
+    <li><span class="worse">Worse:</span> a job that will never succeed is now reported <code>failed</code> after 3 attempts and at least 450 ms of backoff, not at once. In the recorded run, <code>mobile-10</code> was reported failed at 3,217 ms.</li>
+    <li><span class="worse">Worse:</span> every started attempt schedules a timer that is never cleared when the attempt ends early, so the reducer receives ticks with nothing to do: 26 of 109 events in <code>run-1.jsonl</code> were <code>tick/idle</code>.</li>
+    <li>Not handled, before or after: finished jobs are never removed from state, and <code>tick</code> scans every job ever submitted.</li>
+  </ul>
+  <div class="unsure">Unsure: timeouts are only detected when a tick arrives, so an attempt runs at least 500 ms plus the timer's lateness. The recorded run does not show how late Node's timers are under real load.</div>
+</section>
+
+<section class="tab guide" id="guide">
+  <ol>
+    <li><div><span class="loc">jobq/src/reducer.ts:44</span> The stale-result guard. Check that a result is ignored unless the job is running <em>and</em> the attempt matches. Without the attempt check a late result frees the worker its retry is using; the load simulation fails 447 of 1,000 seeds that way (<code>jobq/reports/load-sim-guard-removed.txt</code>).</div></li>
+    <li><div><span class="loc">jobq/src/reducer.ts:61–65</span> The timeout path. Check the order: emit <code>cancel</code>, free the worker, then call <code>failAttempt</code>, so the worker is free before <code>assignWorkers</code> runs.</div></li>
+    <li><div><span class="loc">jobq/src/reducer.ts:84–96</span> <code>failAttempt</code>. Check the boundary <code>attempt &lt; maxAttempts</code>: with 3 it must allow attempts 1, 2 and 3 and fail after the third. Check the delay formula doubles: 150, 300.</div></li>
+    <li><div><span class="loc">jobq/src/reducer.ts:69–73</span> Retries coming due. Check that <code>attempt</code> is incremented here and nowhere else, and decide whether bypassing <code>maxQueue</code> is intended.</div></li>
+    <li><div><span class="loc">jobq/src/runtime.ts:87–93</span> <code>wakeAt</code> timers. Check that <code>close()</code> clears them, and whether the idle ticks they cause are acceptable.</div></li>
+  </ol>
+  <details><summary>Show the full diff</summary><pre class="diff" id="diff"></pre></details>
+</section>
+</main>
+<script>
+//@text DIFF 04-before-after/pr-1-retries-and-timeouts.diff
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+document.getElementById('diff').innerHTML = DIFF.split('\n').map((l) => {
+  const c = l.startsWith('+++') || l.startsWith('---') ? 'file' : l.startsWith('@@') ? 'hunk' : l.startsWith('+') ? 'add' : l.startsWith('-') ? 'del' : '';
+  return `<span class="${c}">${esc(l) || ' '}</span>`;
+}).join('');
+const tabs = [...document.querySelectorAll('nav a')];
+function show() {
+  const id = (location.hash || '#overview').slice(1);
+  document.querySelectorAll('section.tab').forEach((s) => s.classList.toggle('on', s.id === id));
+  tabs.forEach((a) => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+}
+addEventListener('hashchange', () => { show(); scrollTo(0, 0); });
+show();
+addEventListener('load', () => scrollTo(0, 0));
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+{
+ "files": [
+  {
+   "file": "04-before-after/before/src/config.ts",
+   "lines": 6,
+   "subsystem": "PR page"
+  },
+  {
+   "file": "04-before-after/before/src/handler.ts",
+   "lines": 11,
+   "subsystem": "PR page"
+  },
+  {
+   "file": "04-before-after/before/src/reducer.ts",
+   "lines": 75,
+   "subsystem": "PR page"
+  },
+  {
+   "file": "04-before-after/before/src/runtime.ts",
+   "lines": 90,
+   "subsystem": "PR page"
+  },
+  {
+   "file": "04-before-after/before/src/types.ts",
+   "lines": 61,
+   "subsystem": "PR page"
+  },
+  {
+   "file": "04-before-after/pr-1.src.html",
+   "lines": 163,
+   "subsystem": "PR page"
+  },
+  {
+   "file": "05-simulator/simulator.src.html",
+   "lines": 436,
+   "subsystem": "simulator"
+  },
+  {
+   "file": "06-replay/legacy/exporter.js",
+   "lines": 122,
+   "subsystem": "replay"
+  },
+  {
+   "file": "06-replay/legacy/trace.js",
+   "lines": 70,
+   "subsystem": "replay"
+  },
+  {
+   "file": "06-replay/record.js",
+   "lines": 17,
+   "subsystem": "replay"
+  },
+  {
+   "file": "06-replay/replay.src.html",
+   "lines": 276,
+   "subsystem": "replay"
+  },
+  {
+   "file": "09-game/game.src.html",
+   "lines": 331,
+   "subsystem": "game"
+  },
+  {
+   "file": "jobq/scripts/record-run.ts",
+   "lines": 37,
+   "subsystem": "recording"
+  },
+  {
+   "file": "jobq/sim/world.ts",
+   "lines": 197,
+   "subsystem": "load simulation"
+  },
+  {
+   "file": "jobq/src/config.ts",
+   "lines": 9,
+   "subsystem": "core"
+  },
+  {
+   "file": "jobq/src/handler.ts",
+   "lines": 21,
+   "subsystem": "core"
+  },
+  {
+   "file": "jobq/src/reducer.ts",
+   "lines": 116,
+   "subsystem": "core"
+  },
+  {
+   "file": "jobq/src/runtime.ts",
+   "lines": 111,
+   "subsystem": "core"
+  },
+  {
+   "file": "jobq/src/types.ts",
+   "lines": 74,
+   "subsystem": "core"
+  },
+  {
+   "file": "jobq/test/load.sim.test.ts",
+   "lines": 51,
+   "subsystem": "tests"
+  },
+  {
+   "file": "jobq/test/replay.test.ts",
+   "lines": 23,
+   "subsystem": "tests"
+  },
+  {
+   "file": "tools/build.mjs",
+   "lines": 62,
+   "subsystem": "build tools"
+  },
+  {
+   "file": "tools/screenshot.py",
+   "lines": 41,
+   "subsystem": "build tools"
+  },
+  {
+   "file": "tools/theme.css",
+   "lines": 40,
+   "subsystem": "build tools"
+  }
+ ],
+ "totalFiles": 24,
+ "totalLines": 2440
+}

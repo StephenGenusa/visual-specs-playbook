@@ -1,0 +1,98 @@
+[
+ {
+  "name": "Config",
+  "definedIn": "jobq/src/types.ts",
+  "usedBy": 9,
+  "files": [
+   "04-before-after/before/src/config.ts",
+   "04-before-after/before/src/reducer.ts",
+   "04-before-after/before/src/runtime.ts",
+   "04-before-after/before/src/types.ts",
+   "04-before-after/pr-1.src.html",
+   "jobq/sim/world.ts",
+   "jobq/src/config.ts",
+   "jobq/src/reducer.ts",
+   "jobq/src/runtime.ts"
+  ],
+  "definition": {
+   "start": 29,
+   "end": 35,
+   "code": "export interface Config {\n  workers: number;      // size of the worker pool\n  maxQueue: number;     // new submissions beyond this are rejected\n  maxAttempts: number;  // attempts per job, including the first\n  backoffMs: number;    // delay before attempt 2; doubles after each failure\n  timeoutMs: number;    // a running attempt older than this is cancelled\n}"
+  }
+ },
+ {
+  "name": "State",
+  "definedIn": "jobq/src/types.ts",
+  "usedBy": 8,
+  "files": [
+   "04-before-after/before/src/reducer.ts",
+   "04-before-after/before/src/runtime.ts",
+   "04-before-after/before/src/types.ts",
+   "05-simulator/simulator.src.html",
+   "jobq/sim/world.ts",
+   "jobq/src/reducer.ts",
+   "jobq/src/runtime.ts",
+   "jobq/test/replay.test.ts"
+  ],
+  "definition": {
+   "start": 37,
+   "end": 43,
+   "code": "export interface State {\n  now: number;\n  config: Config;\n  jobs: Record<JobId, Job>;\n  queue: JobId[];               // FIFO of queued jobs\n  slots: (JobId | null)[];      // one entry per worker; null means free\n}"
+  }
+ },
+ {
+  "name": "Event",
+  "definedIn": "jobq/src/types.ts",
+  "usedBy": 8,
+  "files": [
+   "04-before-after/before/src/reducer.ts",
+   "04-before-after/before/src/runtime.ts",
+   "04-before-after/before/src/types.ts",
+   "05-simulator/simulator.src.html",
+   "jobq/sim/world.ts",
+   "jobq/src/reducer.ts",
+   "jobq/src/runtime.ts",
+   "jobq/test/replay.test.ts"
+  ],
+  "definition": {
+   "start": 45,
+   "end": 48,
+   "code": "export type Event =\n  | { type: 'submitted'; at: number; job: JobId; client: ClientId }\n  | { type: 'finished'; at: number; job: JobId; attempt: number; ok: boolean; error?: string }\n  | { type: 'tick'; at: number };"
+  }
+ },
+ {
+  "name": "Effect",
+  "definedIn": "jobq/src/types.ts",
+  "usedBy": 6,
+  "files": [
+   "04-before-after/before/src/reducer.ts",
+   "04-before-after/before/src/runtime.ts",
+   "04-before-after/before/src/types.ts",
+   "jobq/sim/world.ts",
+   "jobq/src/reducer.ts",
+   "jobq/src/runtime.ts"
+  ],
+  "definition": {
+   "start": 50,
+   "end": 54,
+   "code": "export type Effect =\n  | { type: 'start'; job: JobId; attempt: number; worker: WorkerSlot }\n  | { type: 'cancel'; job: JobId; attempt: number; worker: WorkerSlot }\n  | { type: 'wakeAt'; at: number }\n  | { type: 'notify'; job: JobId; client: ClientId; outcome: 'succeeded' | 'failed' | 'rejected' };"
+  }
+ },
+ {
+  "name": "Job",
+  "definedIn": "jobq/src/types.ts",
+  "usedBy": 5,
+  "files": [
+   "04-before-after/before/src/reducer.ts",
+   "04-before-after/before/src/types.ts",
+   "04-before-after/pr-1.src.html",
+   "09-game/game.src.html",
+   "jobq/src/reducer.ts"
+  ],
+  "definition": {
+   "start": 17,
+   "end": 27,
+   "code": "export interface Job {\n  id: JobId;\n  client: ClientId;\n  status: JobStatus;\n  attempt: number;              // 1-based number of the current attempt\n  worker: WorkerSlot | null;    // set only while running\n  submittedAt: number;\n  startedAt: number | null;     // start of the current attempt\n  retryAt: number | null;       // set only while in backoff\n  lastError: string | null;\n}"
+  }
+ }
+]

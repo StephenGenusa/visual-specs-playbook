@@ -1,0 +1,28 @@
+# Load simulation against a deliberately broken reducer
+# The guard that ignores results from superseded attempts was removed:
+
+--- src/reducer.ts
++++ src/reducer.ts
+@@ -41,7 +41,7 @@
+       const job = s.jobs[event.job];
+       // A result for an attempt we no longer wait for: it timed out and was
+       // retried, or the job already ended. Ignore it.
+-      if (!job || job.status !== 'running' || job.attempt !== event.attempt) {
++      if (!job || job.status !== 'running') {
+         return { state, effects: [], branch: 'finished/stale' };
+       }
+       releaseWorker(s, job);
+
+runs: 1000 (seeds 1..1000), 8 clients x 6 jobs, 160097 events in 53818 ms
+passed: 553/1000
+worst-case wait for a worker: 1048 ms (seed 554)
+peak handlers executing, counting cancelled ones that ignored the cancel: 7 (seed 456)
+seed 1: worker pool exceeded (4 live attempts: c3-j5#1 c2-j3#2 c4-j6#2 c2-j6#2); shortest sequence, 7 events:
+  {"type":"submitted","at":1277,"job":"c2-j3","client":"c2"}
+  {"type":"submitted","at":1282,"job":"c4-j6","client":"c4"}
+  {"type":"submitted","at":1466,"job":"c2-j6","client":"c2"}
+  {"type":"submitted","at":1467,"job":"c3-j5","client":"c3"}
+  {"type":"tick","at":2005}
+  {"type":"tick","at":2363}
+  {"type":"finished","job":"c2-j3","attempt":1,"at":2535,"ok":true}
+... 447 failing seeds in total; first one shown.
