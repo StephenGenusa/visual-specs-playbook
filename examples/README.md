@@ -15,7 +15,7 @@ The worked examples for the [Visual Specs Playbook](../README.md). Every one stu
 
 ## Viewing the pages
 
-Each `.html` file is self-contained: it opens straight from disk in any browser, with no server and no network requests. GitHub shows the source of HTML files instead of the page, so clone the repository and open them locally.
+The pages are live at https://stephengenusa.github.io/visual-specs-playbook/. Each `.html` file is also self-contained: it opens straight from disk in any browser, with no server and no network requests.
 
 Each page is generated from a `.src.html` template next to it. Edit the template, not the generated file.
 

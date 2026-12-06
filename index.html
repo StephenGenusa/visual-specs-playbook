@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Specs Playbook: live examples</title>
+<style>
+:root {
+  --board: #e8ecee; --panel: #f6f8f9; --ink: #16304a; --ink-soft: #4d6276; --rule: #c3ccd3; --running: #d9980f;
+  --sans: "Ubuntu", "Liberation Sans", system-ui, sans-serif;
+  --cond: "Ubuntu Condensed", "Liberation Sans Narrow", "Ubuntu", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--board); color: var(--ink); font: 16px/1.5 var(--sans); }
+header { background: var(--panel); border-bottom: 2px solid var(--ink); }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+header .wrap { padding-top: 36px; padding-bottom: 28px; }
+h1, h2 { font-family: var(--cond); margin: 0; }
+h1 { font-size: 44px; line-height: 1.05; }
+header p { max-width: 68ch; margin: 12px 0 0; font-size: 18px; color: var(--ink-soft); }
+header a { color: var(--ink); }
+main.wrap { padding-top: 32px; padding-bottom: 56px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px; }
+a.card { display: block; text-decoration: none; color: inherit; background: #fff; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+a.card:hover, a.card:focus-visible { box-shadow: 5px 5px 0 var(--ink); transform: translate(-2px, -2px); outline: none; }
+a.card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-bottom: 2px solid var(--ink); }
+a.card div { padding: 12px 16px 16px; }
+a.card h2 { font-size: 22px; }
+a.card .n { font: 700 15px var(--cond); color: var(--ink-soft); }
+a.card p { margin: 6px 0 0; color: var(--ink-soft); font-size: 15px; }
+footer { color: var(--ink-soft); font-size: 14px; padding-bottom: 40px; }
+footer a { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { a.card:hover { transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Visual Specs Playbook: live examples</h1>
+    <p>Each page below was made by running one of the playbook's prompts against jobq, a small job queue with three workers. The pages run jobq's real decision logic in your browser, with nothing to install. The prompts, and how each page was made, are in <a href="https://github.com/StephenGenusa/visual-specs-playbook">the playbook on GitHub</a>.</p>
+  </div>
+</header>
+<main class="wrap">
+  <div class="grid">
+    <a class="card" href="examples/09-game/game.html"><img src="images/game.png" alt=""><div><span class="n">Section 9</span><h2>Job Yard, a teaching game</h2><p>Change the arrival rate, the number of bays and the failure rate, and watch the queue fill up. Hover over any job to see why it is waiting.</p></div></a>
+    <a class="card" href="examples/05-simulator/simulator.html"><img src="images/simulator.png" alt=""><div><span class="n">Section 5</span><h2>Simulator</h2><p>Step through a recorded run of jobq, event by event, with the state change and the reducer line that caused it.</p></div></a>
+    <a class="card" href="examples/05-simulator/simulator.html#seed=346&amp;view=layers&amp;step=64"><img src="images/load-sim-layers.png" alt=""><div><span class="n">Section 7</span><h2>Load view</h2><p>Load any seed from the load test and see eight clients' jobs as stacked layers sharing three workers.</p></div></a>
+    <a class="card" href="examples/06-replay/replay.html"><img src="images/replay.png" alt=""><div><span class="n">Section 6</span><h2>Replay of a recorded run</h2><p>A small legacy program's traced run, played back over the states it was observed in, two threads at once.</p></div></a>
+    <a class="card" href="examples/04-before-after/pr-1.html"><img src="images/before-after.png" alt=""><div><span class="n">Section 4</span><h2>Before-and-after page</h2><p>One pull request explained: the flow a client sees before and after, what is new, what got worse, and where to review.</p></div></a>
+    <a class="card" href="examples/08-overview/overview.html"><img src="images/overview-1.png" alt=""><div><span class="n">Section 8</span><h2>Repository overview</h2><p>The examples folder in five levels, from a city of files down to one decision, every number measured.</p></div></a>
+  </div>
+</main>
+<footer class="wrap">Code under the MIT license; documentation and images under CC BY 4.0.</footer>
+</body>
+</html>

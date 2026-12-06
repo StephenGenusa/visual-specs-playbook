@@ -4,6 +4,8 @@ A reference of prompts that make an AI coding assistant show you what it plans t
 
 Every format here comes with a worked example, produced by running the section's own prompt against one small example program, [jobq](examples/jobq/). Most examples are drawn inline below; the interactive ones are self-contained HTML pages in [examples/](examples/).
 
+**[Try the interactive examples live](https://stephengenusa.github.io/visual-specs-playbook/)**, in your browser, with nothing to install.
+
 ## Contents
 
 - [Who this is for and why it exists](#who-this-is-for-and-why-it-exists)
@@ -102,7 +104,7 @@ flowchart LR
 | [examples/08-overview](examples/08-overview/) | 8 | Measured evidence, the script, and the overview page |
 | [examples/09-game](examples/09-game/) | 9 | The teaching game |
 
-The `.html` files open in any browser with no server and no network: GitHub shows their source, so clone the repository and open them locally. To rebuild them and every screenshot, see [examples/README.md](examples/README.md).
+The `.html` pages run in your browser: [open them live](https://stephengenusa.github.io/visual-specs-playbook/), or clone the repository and open the files directly, with no server and no network. To rebuild them and every screenshot, see [examples/README.md](examples/README.md).
 
 ## Pick a format
 
@@ -511,7 +513,7 @@ Rules:
 
 "Self-contained" in this prompt means the page is one file that opens in any browser with no internet connection and nothing to install.
 
-**Example:** [examples/04-before-after/pr-1.html](examples/04-before-after/pr-1.html), for the [change](examples/04-before-after/pr-1-retries-and-timeouts.diff) that added retries and timeouts to jobq.
+**Example:** [examples/04-before-after/pr-1.html](examples/04-before-after/pr-1.html) ([try it live](https://stephengenusa.github.io/visual-specs-playbook/examples/04-before-after/pr-1.html)), for the [change](examples/04-before-after/pr-1-retries-and-timeouts.diff) that added retries and timeouts to jobq.
 
 ![A page with two columns headed Before and After, each listing the steps a client sees, with a colored dot per step](images/before-after.png)
 
@@ -623,7 +625,7 @@ Rules:
 - Inline all CSS and JavaScript. No network requests.
 ```
 
-**Example:** [examples/05-simulator/simulator.html](examples/05-simulator/simulator.html). A [build script](examples/tools/build.mjs) bundles `reducer.ts` into the page with only its type annotations removed.
+**Example:** [examples/05-simulator/simulator.html](examples/05-simulator/simulator.html) ([try it live](https://stephengenusa.github.io/visual-specs-playbook/examples/05-simulator/simulator.html)). A [build script](examples/tools/build.mjs) bundles `reducer.ts` into the page with only its type annotations removed.
 
 ![A track diagram of seven stages joined by numbered edges, two jobs moving along highlighted edges, three worker slots along the bottom, and a side panel with the event, changed fields and a highlighted source line](images/simulator.png)
 
@@ -685,7 +687,7 @@ Rules:
 - Inline all CSS and JavaScript. No network requests.
 ```
 
-**Example:** jobq is already a reducer, so this example uses a different program: [a small "legacy" report exporter](examples/06-replay/legacy/exporter.js), written with callbacks and shared mutable state, which has two loops running on one event loop. [A tracer](examples/06-replay/legacy/trace.js) wraps its functions without editing it. The replay page is [examples/06-replay/replay.html](examples/06-replay/replay.html).
+**Example:** jobq is already a reducer, so this example uses a different program: [a small "legacy" report exporter](examples/06-replay/legacy/exporter.js), written with callbacks and shared mutable state, which has two loops running on one event loop. [A tracer](examples/06-replay/legacy/trace.js) wraps its functions without editing it. The replay page is [examples/06-replay/replay.html](examples/06-replay/replay.html) ([try it live](https://stephengenusa.github.io/visual-specs-playbook/examples/06-replay/replay.html)).
 
 ![A graph of ten named states with curved arrows labelled with counts, an orange ring around Uploading and a dashed blue ring around Fetching a batch, and a side panel with the current call, its source line, program variables and a call log](images/replay.png)
 
@@ -767,7 +769,7 @@ Extend the simulator page with a concurrency view.
 
 ![Eight copies of the track diagram stacked as tilted colored sheets, one per client, with worker slots along the bottom colored by the client holding them](images/load-sim-layers.png)
 
-*What you are looking at: seed 346, the run with the most handlers executing at once, at step 64. Each sheet is one client's jobs on the same track diagram, in that client's color. The worker slots along the bottom are tinted by the client holding them. Under the event, the page reports whether every load-test rule still holds at this step.*
+*[Try it live](https://stephengenusa.github.io/visual-specs-playbook/examples/05-simulator/simulator.html#seed=346&view=layers&step=64). What you are looking at: seed 346, the run with the most handlers executing at once, at step 64. Each sheet is one client's jobs on the same track diagram, in that client's color. The worker slots along the bottom are tinted by the client holding them. Under the event, the page reports whether every load-test rule still holds at this step.*
 
 ## 8. Overview documentation for a repository
 
@@ -949,7 +951,7 @@ entry into a diagram or code excerpt, and keep the narration as the body text.
 
 ### The prompt run on this repository
 
-The web-page form of the prompt, run on this repository's `examples/` folder. Stage 1 is [a script](examples/08-overview/evidence/collect.mjs) that writes [the evidence](examples/08-overview/data/) and [how each fact was obtained](examples/08-overview/data/commands.md). Stage 2 is [the script](examples/08-overview/script.md), 475 words. The page is [examples/08-overview/overview.html](examples/08-overview/overview.html), built from those data files.
+The web-page form of the prompt, run on this repository's `examples/` folder. Stage 1 is [a script](examples/08-overview/evidence/collect.mjs) that writes [the evidence](examples/08-overview/data/) and [how each fact was obtained](examples/08-overview/data/commands.md). Stage 2 is [the script](examples/08-overview/script.md), 475 words. The page is [examples/08-overview/overview.html](examples/08-overview/overview.html) ([try it live](https://stephengenusa.github.io/visual-specs-playbook/examples/08-overview/overview.html)), built from those data files.
 
 ![An isometric city of colored blocks in nine labelled districts, the two tallest buildings and the two most-imported files labelled](images/overview-1.png)
 
@@ -994,7 +996,7 @@ Build a small browser game, as one self-contained HTML file, that teaches how
 - Add a hover tooltip on every unit that says why it is waiting.
 ```
 
-**Example:** [examples/09-game/game.html](examples/09-game/game.html), "Job Yard".
+**Example:** [examples/09-game/game.html](examples/09-game/game.html), "Job Yard" ([play it live](https://stephengenusa.github.io/visual-specs-playbook/examples/09-game/game.html)).
 
 ![A pixel-art map with a gate, a fenced queue yard full of small figures, a workshop with three bays, a cooldown hut, a shipping dock and a scrap heap joined by roads, a tooltip over one figure, and a side panel with scores and sliders](images/game.png)
 
